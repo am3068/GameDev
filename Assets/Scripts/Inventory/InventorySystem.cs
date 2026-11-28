@@ -9,39 +9,41 @@ public class InventorySystem : MonoBehaviour
 
     private PlayerSurvival survival;
 
-    private bool axeEquipped = false;
-
-    public bool IsAxeEquipped
-    {
-        get { return axeEquipped; }
-    }
-
-    private bool swordEquipped = false;
-
-    public bool IsSwordEquipped
-    {
-        get { return swordEquipped; }
-    }
-
     private void Awake()
     {
         survival = GetComponent<PlayerSurvival>();
     }
 
-    private void OnTriggerEnter(Collider other)
+    public static string GetPickupName(Collider target)
     {
-        string item = "";
+        if (!target || !target.gameObject.activeInHierarchy)
+            return null;
 
-        if (other.CompareTag("wood"))
-            item = "Wood";
-        else if (other.CompareTag("food"))
-            item = "Food";
-        else if (other.CompareTag("plant"))
-            item = "Plant";
-        else if (other.CompareTag("ore"))
-            item = "Ore";
+        if (target.TryGetComponent<CrystalShard>(out var shard))
+            return shard.ItemName;
 
-        if (item == "")
+        if (target.TryGetComponent<PortalGemPickup>(out _))
+            return PortalGemPickup.ForestGem;
+
+        switch (target.tag)
+        {
+            case "wood": return "Wood";
+            case "food": return "Food";
+            case "plant": return "Plant";
+            case "ore": return "Ore";
+            default: return null;
+        }
+    }
+
+    public bool CanCollect(string item)
+    {
+        return item != null && (itemNames.Count < 10 || itemNames.Contains(item));
+    }
+
+    public void Collect(Collider target)
+    {
+        string item = GetPickupName(target);
+        if (!CanCollect(item))
             return;
 
         int slot = itemNames.IndexOf(item);
@@ -53,15 +55,32 @@ public class InventorySystem : MonoBehaviour
         }
         else
         {
-            // new item goes into next empty slot.
-            if (itemNames.Count >= 10)
-                return;
-
             itemNames.Add(item);
             itemCounts.Add(1);
         }
 
-        other.gameObject.SetActive(false);
+        target.gameObject.SetActive(false);
+    }
+
+    public int CountItem(string item)
+    {
+        int slot = itemNames.IndexOf(item);
+        return slot >= 0 ? itemCounts[slot] : 0;
+    }
+
+    public bool TrySpend(string item, int amount)
+    {
+        int slot = itemNames.IndexOf(item);
+        if (amount <= 0 || slot < 0 || itemCounts[slot] < amount)
+            return false;
+
+        itemCounts[slot] -= amount;
+        if (itemCounts[slot] == 0)
+        {
+            itemNames.RemoveAt(slot);
+            itemCounts.RemoveAt(slot);
+        }
+        return true;
     }
 
     public void UseItemInSlot(int slot)
@@ -93,153 +112,8 @@ public class InventorySystem : MonoBehaviour
             return;
         }
 
-        itemCounts[slot]--;
-
-        if (itemCounts[slot] == 0)
-        {
-            itemNames.RemoveAt(slot);
-            itemCounts.RemoveAt(slot);
-        }
+        TrySpend(item, 1);
     }
-
-
-    public int GetItemQuantity(string item)
-    {
-        int slot = itemNames.IndexOf(item);
-
-        if (slot == -1)
-            return 0;
-
-        return itemCounts[slot];
-    }
-
-    public bool RemoveItem(string item, int amount)
-    {
-        if (amount <= 0)
-            return false;
-
-        int slot = itemNames.IndexOf(item);
-
-        if (slot == -1 || itemCounts[slot] < amount)
-            return false;
-
-        itemCounts[slot] -= amount;
-
-        if (itemCounts[slot] == 0)
-        {
-            itemNames.RemoveAt(slot);
-            itemCounts.RemoveAt(slot);
-        }
-
-        return true;
-    }
-
-    public bool AddItem(string item, int amount)
-    {
-        if (string.IsNullOrEmpty(item) || amount <= 0)
-            return false;
-
-        int slot = itemNames.IndexOf(item);
-
-        if (slot >= 0)
-        {
-            itemCounts[slot] += amount;
-            return true;
-        }
-
-        if (itemNames.Count >= 10)
-            return false;
-
-        itemNames.Add(item);
-        itemCounts.Add(amount);
-        return true;
-    }
-
-
-    public bool CraftAxe()
-    {
-        if (GetItemQuantity("Wood") < 2 ||
-            GetItemQuantity("Ore") < 1)
-        {
-            Debug.Log("Not enough resources to craft an axe!");
-            return false;
-        }
-
-        if (GetItemQuantity("Axe") == 0 && itemNames.Count >= 10)
-        {
-            Debug.Log("Inventory is full!");
-            return false;
-        }
-
-        RemoveItem("Wood", 2);
-        RemoveItem("Ore", 1);
-        AddItem("Axe", 1);
-
-        Debug.Log("Axe crafted successfully!");
-        return true;
-    }
-
-
-
-    public void EquipAxe()
-    {
-        if (GetItemQuantity("Axe") < 1)
-        {
-            Debug.Log("You don't have an axe!");
-            return;
-        }
-
-        axeEquipped = !axeEquipped;
-
-        if (axeEquipped)
-            swordEquipped = false;
-
-        Debug.Log(axeEquipped ? "Axe equipped!" : "Axe unequipped!");
-    }
-
-
-    public bool CraftSword()
-    {
-        if (GetItemQuantity("Wood") < 5)
-        {
-            Debug.Log("You need 5 Wood to craft a sword!");
-            return false;
-        }
-
-        if (GetItemQuantity("Sword") == 0 &&
-            itemNames.Count >= 10)
-        {
-            Debug.Log("Inventory is full!");
-            return false;
-        }
-
-        RemoveItem("Wood", 5);
-        AddItem("Sword", 1);
-
-        Debug.Log("Sword crafted successfully!");
-        return true;
-    }
-
-    public void EquipSword()
-    {
-        if (GetItemQuantity("Sword") < 1)
-        {
-            Debug.Log("You don't have a sword!");
-            return;
-        }
-
-        swordEquipped = !swordEquipped;
-
-        if (swordEquipped)
-            axeEquipped = false;
-
-        Debug.Log(swordEquipped
-            ? "Sword equipped!"
-            : "Sword unequipped!");
-    }
-
-
-
 
     public int GetSlotCount()
     {
