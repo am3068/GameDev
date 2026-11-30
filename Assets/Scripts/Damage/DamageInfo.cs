@@ -4,9 +4,10 @@ using UnityEngine;
 
 public struct DamageInfo
 {
-    float Amount;
-    DamageType Type;
-    GameObject Instigator;
-    Vector3 HitPoint,HitDirection;
-    enum DamageType { Melee, Ranged, Axe, Pickaxe }
+    public enum DamageType { Melee, Ranged, Axe, Pickaxe, Starvation }
+    public DamageType type;
+    
+    public int amount;
+    public GameObject instigator;
+    public Vector3 hitPoint, hitDirection;
 }
