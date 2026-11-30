@@ -14,20 +14,36 @@ public class InventorySystem : MonoBehaviour
         survival = GetComponent<PlayerSurvival>();
     }
 
-    private void OnTriggerEnter(Collider other)
+    public static string GetPickupName(Collider target)
     {
-        string item = "";
+        if (!target || !target.gameObject.activeInHierarchy)
+            return null;
 
-        if (other.CompareTag("wood"))
-            item = "Wood";
-        else if (other.CompareTag("food"))
-            item = "Food";
-        else if (other.CompareTag("plant"))
-            item = "Plant";
-        else if (other.CompareTag("ore"))
-            item = "Ore";
+        if (target.TryGetComponent<CrystalShard>(out var shard))
+            return shard.ItemName;
 
-        if (item == "")
+        if (target.TryGetComponent<PortalGemPickup>(out _))
+            return PortalGemPickup.ForestGem;
+
+        switch (target.tag)
+        {
+            case "wood": return "Wood";
+            case "food": return "Food";
+            case "plant": return "Plant";
+            case "ore": return "Ore";
+            default: return null;
+        }
+    }
+
+    public bool CanCollect(string item)
+    {
+        return item != null && (itemNames.Count < 10 || itemNames.Contains(item));
+    }
+
+    public void Collect(Collider target)
+    {
+        string item = GetPickupName(target);
+        if (!CanCollect(item))
             return;
 
         int slot = itemNames.IndexOf(item);
@@ -39,15 +55,32 @@ public class InventorySystem : MonoBehaviour
         }
         else
         {
-            // new item goes into next empty slot.
-            if (itemNames.Count >= 10)
-                return;
-
             itemNames.Add(item);
             itemCounts.Add(1);
         }
 
-        other.gameObject.SetActive(false);
+        target.gameObject.SetActive(false);
+    }
+
+    public int CountItem(string item)
+    {
+        int slot = itemNames.IndexOf(item);
+        return slot >= 0 ? itemCounts[slot] : 0;
+    }
+
+    public bool TrySpend(string item, int amount)
+    {
+        int slot = itemNames.IndexOf(item);
+        if (amount <= 0 || slot < 0 || itemCounts[slot] < amount)
+            return false;
+
+        itemCounts[slot] -= amount;
+        if (itemCounts[slot] == 0)
+        {
+            itemNames.RemoveAt(slot);
+            itemCounts.RemoveAt(slot);
+        }
+        return true;
     }
 
     public void UseItemInSlot(int slot)
@@ -79,13 +112,7 @@ public class InventorySystem : MonoBehaviour
             return;
         }
 
-        itemCounts[slot]--;
-
-        if (itemCounts[slot] == 0)
-        {
-            itemNames.RemoveAt(slot);
-            itemCounts.RemoveAt(slot);
-        }
+        TrySpend(item, 1);
     }
 
     public int GetSlotCount()
