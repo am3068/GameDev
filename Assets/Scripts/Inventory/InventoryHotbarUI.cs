@@ -71,16 +71,18 @@ public class InventoryHotbarUI : MonoBehaviour
             if (slotKeys[i] != null && slotKeys[i].WasPressedThisFrame())
             {
                 SelectSlot(i);
+            }
 
-        if (useKey != null &&
-            useKey.WasPressedThisFrame() &&
-            (!playerController || !playerController.HandledInteractionThisFrame) &&
-            inventory != null)
-        {
-            inventory.UseItemInSlot(selectedSlot);
+            if (useKey != null &&
+                useKey.WasPressedThisFrame() &&
+                (!playerController || !playerController.HandledInteractionThisFrame) &&
+                inventory != null)
+            {
+                inventory.UseItemInSlot(selectedSlot);
+            }
+
+            UpdateLabels();
         }
-
-        UpdateLabels();
     }
 
     private void SelectSlot(int slot)
