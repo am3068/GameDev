@@ -39,10 +39,11 @@ public class InventoryHotbarUI : MonoBehaviour
 
                 slotKeys[i] =
                     playerInput.actions.FindAction(actionName, false);
+            
             }
 
-            useKey = playerInput.actions.FindAction(
-                "Player/UseItem", false);
+            //useKey = playerInput.actions.FindAction(
+                //"Player/UseItem", false);
         }
 
         for (int i = 0; i < slotButtons.Length; i++)
@@ -67,22 +68,21 @@ public class InventoryHotbarUI : MonoBehaviour
     {
         for (int i = 0; i < slotKeys.Length; i++)
         {
-            if (slotKeys[i] != null &&
-                slotKeys[i].WasPressedThisFrame())
+            if (slotKeys[i] != null && slotKeys[i].WasPressedThisFrame())
             {
                 SelectSlot(i);
             }
-        }
 
-        if (useKey != null &&
-            useKey.WasPressedThisFrame() &&
-            (!playerController || !playerController.HandledInteractionThisFrame) &&
-            inventory != null)
-        {
-            inventory.UseItemInSlot(selectedSlot);
-        }
+            if (useKey != null &&
+                useKey.WasPressedThisFrame() &&
+                (!playerController || !playerController.HandledInteractionThisFrame) &&
+                inventory != null)
+            {
+                inventory.UseItemInSlot(selectedSlot);
+            }
 
-        UpdateLabels();
+            UpdateLabels();
+        }
     }
 
     private void SelectSlot(int slot)
