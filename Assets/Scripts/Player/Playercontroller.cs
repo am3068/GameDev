@@ -107,32 +107,6 @@ public class PlayerController : MonoBehaviour
         LockCursor();
     }
 
-
-    public void ResetGameplayInput()
-    {
-        moveInput = Vector2.zero;
-        lookInput = Vector2.zero;
-        jumpTimer = 0f;
-        sprintHeld = false;
-    }
-
-
-
-    public void OnToggleInventory(InputValue value) { }
-    public void OnCloseInventory(InputValue value) { }
-
-    public void OnHotbar1(InputValue value) { }
-    public void OnHotbar2(InputValue value) { }
-    public void OnHotbar3(InputValue value) { }
-    public void OnHotbar4(InputValue value) { }
-    public void OnHotbar5(InputValue value) { }
-    public void OnHotbar6(InputValue value) { }
-    public void OnHotbar7(InputValue value) { }
-    public void OnHotbar8(InputValue value) { }
-    public void OnHotbar9(InputValue value) { }
-    public void OnHotbar0(InputValue value) { }
-
-
     private void Update()
     {
         if (IsReadingBook)

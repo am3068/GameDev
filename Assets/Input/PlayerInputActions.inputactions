@@ -440,54 +440,6 @@
                     "isPartOfComposite": false
                 }
             ]
-        },
-        {
-            "name": "Menu",
-            "id": "2ca58335-9bf2-4b4b-a418-7b432927f91a",
-            "actions": [
-                {
-                    "name": "ToggleInventory",
-                    "type": "Button",
-                    "id": "afb89064-d166-456c-96f6-c78a84cca278",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "CloseInventory",
-                    "type": "Button",
-                    "id": "9fe02a82-91cd-4da7-aac9-91600c2f5558",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                }
-            ],
-            "bindings": [
-                {
-                    "name": "",
-                    "id": "f23cc8bf-7254-4c83-a8c7-85e25b3d3f76",
-                    "path": "<Keyboard>/tab",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ToggleInventory",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "f3982bdd-15a4-4111-8ac6-65d42bb44a37",
-                    "path": "<Keyboard>/escape",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "CloseInventory",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                }
-            ]
         }
     ],
     "controlSchemes": []
