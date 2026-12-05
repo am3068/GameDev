@@ -174,7 +174,11 @@ public class PlayerController : MonoBehaviour
         else if (pickupTarget)
         {
             interactionFrame = Time.frameCount;
-            inventory.Collect(pickupTarget);
+            // Crafting (AI-generated, owner: Shuayb, see README):
+            // crystal shards need the right pickaxe tier.
+            var crafting = GetComponent<CraftingSystem>();
+            if (!crafting || crafting.CanMine(InventorySystem.GetPickupName(pickupTarget)))
+                inventory.Collect(pickupTarget);
             UpdateInteractionTarget();
         }
         else if (portalTarget)
@@ -229,6 +233,11 @@ public class PlayerController : MonoBehaviour
         {
             string item = InventorySystem.GetPickupName(pickupTarget);
             interactionPrompt = inventory.CanCollect(item) ? "[E] Collect " + item.ToLowerInvariant() : "Inventory full";
+            // Crafting (AI-generated, owner: Shuayb, see README): show which pickaxe is needed.
+            var crafting = GetComponent<CraftingSystem>();
+            string miningBlock = crafting ? crafting.GetMiningBlockReason(item) : null;
+            if (miningBlock != null)
+                interactionPrompt = miningBlock;
             return;
         }
 
@@ -356,6 +365,11 @@ public class PlayerController : MonoBehaviour
     // Input Action: LockCursor
     public void OnLockCursor(InputValue value)
     {
+        // Crafting (AI-generated, owner: Shuayb, see README):
+        // clicking Craft buttons must not re-lock the cursor.
+        if (CraftingMenu.IsOpen)
+            return;
+
         if (value.isPressed &&
             Cursor.lockState != CursorLockMode.Locked)
         {

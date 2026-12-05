@@ -29,8 +29,11 @@ public class EnemyBullet : MonoBehaviour
 
         if (survival != null)
         {
-            survival.TakeDamage(10f);
-            Debug.Log("PLAYER HIT! 10 DAMAGE DEALT!");
+            // Crafting (AI-generated, owner: Shuayb, see README): armour reduces damage.
+            var crafting = survival.GetComponent<CraftingSystem>();
+            float damage = 10f * (crafting ? crafting.DamageTakenMultiplier : 1f);
+            survival.TakeDamage(damage);
+            Debug.Log("PLAYER HIT! " + damage + " DAMAGE DEALT!");
             Destroy(gameObject);
             return;
         }

@@ -90,6 +90,20 @@ The following features need to be checked as part of testing the complete game:
 
 ChatGPT was used as a learning and development support tool to help explain Unity concepts, C# programming and gameplay implementation approaches.
 
+### Crafting system (AI-generated code)
+
+- **Owner:** Shuayb Mohamed
+- **Model:** Claude Opus 5.5 (Anthropic), 28 November 2026
+- **How it was prompted:** The design doc's Section 10 crafting table (15 recipes) and the existing project scripts were shared with the model. It was asked to write a crafting system that uses those recipes and works with the existing `InventorySystem` (`CountItem` / `TrySpend`). The crafting menu opens with Tab. The system also covers sword damage tiers, pickaxe tiers that control which crystal shards can be mined, and armour damage reduction.
+- **Generated files:** `Assets/Scripts/Crafting/ItemNames.cs`, `CraftingRecipe.cs`, `CraftingSystem.cs`, `CraftingMenu.cs`, `EquipmentVisuals.cs`. Each file has a declaration header.
+- **Follow-up prompt:** "When I craft weapons I can't see how they look, can you add that." This produced `EquipmentVisuals.cs`. A later prompt, "the bow and arrow didn't work and the pickaxe doesn't look great", produced `BowShooter.cs` and `ArrowProjectile.cs` (arrow shooting) and replaced the pickaxe with a hand-built model. It builds first-person sword, pickaxe and bow models and an armour sleeve from simple shapes. Q switches the held item.
+- **Third-party models:** `Assets/Imported Assets/LowPolyWeaponPack/Resources/LowPolyWeapons.fbx` is from ThgeDev's free *3D Model Low Poly Weapon Pack* (https://thgedev.itch.io/low-poly-weapon-pack-free). It was converted to FBX in Blender. The owner is Shuayb Mohamed. See `ASSET_SOURCE.txt` in the same folder.
+- **Generated edits to existing scripts:** These are marked with `// Crafting (AI-generated, owner: Shuayb, see README)`:
+  - `InventorySystem.cs`: `AddItem`, plus using Medical Supplies and Medkits
+  - `Playercombat.cs`: sword damage, and no punching while the bow is held
+  - `Playercontroller.cs`: pickaxe check when mining, and keeping the cursor unlocked while the menu is open
+  - `EnemyBullet.cs`: armour damage reduction
+
 
 
 ## Version Control

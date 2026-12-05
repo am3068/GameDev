@@ -68,6 +68,26 @@ public class InventorySystem : MonoBehaviour
         return slot >= 0 ? itemCounts[slot] : 0;
     }
 
+    // Crafting (AI-generated, owner: Shuayb, see README): adds crafted items.
+    // Returns false if this would need an 11th slot.
+    public bool AddItem(string item, int amount)
+    {
+        if (string.IsNullOrEmpty(item) || amount <= 0 || !CanCollect(item))
+            return false;
+
+        int slot = itemNames.IndexOf(item);
+        if (slot >= 0)
+        {
+            itemCounts[slot] += amount;
+        }
+        else
+        {
+            itemNames.Add(item);
+            itemCounts.Add(amount);
+        }
+        return true;
+    }
+
     public bool TrySpend(string item, int amount)
     {
         int slot = itemNames.IndexOf(item);
@@ -106,6 +126,21 @@ public class InventorySystem : MonoBehaviour
                 return;
 
             survival.RestoreHealth(50f);
+        }
+        // Crafting (AI-generated, owner: Shuayb, see README): healing items.
+        else if (item == "Medical Supplies")
+        {
+            if (survival.CurrentHealth >= survival.MaxHealth)
+                return;
+
+            survival.RestoreHealth(20f);
+        }
+        else if (item == "Medkit")
+        {
+            if (survival.CurrentHealth >= survival.MaxHealth)
+                return;
+
+            survival.RestoreHealth(survival.MaxHealth);
         }
         else
         {

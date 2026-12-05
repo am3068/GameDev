@@ -32,6 +32,12 @@ public class PlayerCombat : MonoBehaviour
         if (playerCamera == null)
             return;
 
+        // Crafting (AI-generated, owner: Shuayb, see README): the bow shoots
+        // arrows instead (BowShooter), so don't also punch.
+        var held = GetComponent<EquipmentVisuals>();
+        if (held && held.Held == EquipmentVisuals.HeldItem.Bow)
+            return;
+
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
@@ -46,8 +52,12 @@ public class PlayerCombat : MonoBehaviour
 
                 if (enemy != null)
                 {
-                    enemy.TakeDamage(attackDamage);
-                    Debug.Log("Hit enemy! Damage: " + attackDamage);
+                    // Crafting (AI-generated, owner: Shuayb, see README):
+                    // use the best crafted sword, or punch damage if none.
+                    var crafting = GetComponent<CraftingSystem>();
+                    float damage = crafting ? crafting.GetMeleeDamage(attackDamage) : attackDamage;
+                    enemy.TakeDamage(damage);
+                    Debug.Log("Hit enemy! Damage: " + damage);
                 }
             }
         }
