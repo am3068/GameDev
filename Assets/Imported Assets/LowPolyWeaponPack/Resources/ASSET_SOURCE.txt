@@ -1,0 +1,10 @@
+Third-party asset declaration (ECS657U asset policy)
+
+LowPolyWeapons.fbx
+Source: "3D Model Low Poly Weapon Pack (FREE)" by ThgeDev
+        https://thgedev.itch.io/low-poly-weapon-pack-free  (listed as completely free)
+How it was used: pack.blend was opened in Blender. The sword, pickaxe and bow
+were renamed, and the file was exported to FBX. No other changes were made.
+Role in game: these are the first-person models for crafted swords, pickaxes
+and the bow. EquipmentVisuals.cs tints each one by tier.
+Owner in group: Shuayb Mohamed
