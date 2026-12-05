@@ -1,5 +1,3 @@
-
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,195 +5,133 @@ using UnityEngine.InputSystem;
 
 public class InventoryHotbarUI : MonoBehaviour
 {
-    [Serializable]
-    public class HotbarSlotUI
-    {
-        public Image background;
-        public Image itemIcon;
-        public TMP_Text slotNumber;
-        public TMP_Text itemQuantity;
-        public Outline outline;
-    }
-
-    [Header("Player References")]
     [SerializeField] private PlayerInput playerInput;
-    [SerializeField] private HotbarSystem hotbar;
+    [SerializeField] private InventorySystem inventory;
+    [SerializeField] private Button[] slotButtons = new Button[10];
 
-    [Header("Menu Reference")]
-    [SerializeField] private GameObject inventoryCraftingPanel;
+    [SerializeField] private Color normalColour =
+        new Color(0.22f, 0.24f, 0.28f, 1f);
 
-    [Header("Hotbar Slots")]
-    [SerializeField]
-    private HotbarSlotUI[] slots =
-        new HotbarSlotUI[10];
+    [SerializeField] private Color selectedColour =
+        new Color(0.85f, 0.68f, 0.25f, 1f);
 
-    [Header("Slot Appearance")]
-    [SerializeField]
-    private Color normalColour =
-        new Color32(24, 20, 16, 255);
-
-    [SerializeField]
-    private Color selectedColour =
-        new Color32(57, 42, 32, 255);
-
-    [SerializeField]
-    private Color normalOutline =
-        new Color32(129, 102, 76, 255);
-
-    [SerializeField]
-    private Color selectedOutline =
-        new Color32(200, 164, 117, 255);
-
+    private TMP_Text[] labels;
+    private InputAction[] slotKeys = new InputAction[10];
+    private InputAction useKey;
     private PlayerController playerController;
-    private PlayerSurvival survival;
+    private int selectedSlot = 0;
 
-    private readonly InputAction[] slotActions =
-        new InputAction[10];
-
-    private bool subscribed;
-
-    private void Start()
+    private void Awake()
     {
-        if (playerInput == null || hotbar == null ||
-            inventoryCraftingPanel == null)
+        labels = new TMP_Text[slotButtons.Length];
+
+        if (inventory == null && playerInput != null)
+            inventory = playerInput.GetComponent<InventorySystem>();
+
+        if (playerInput != null)
         {
-            Debug.LogError("Hotbar UI references are missing.", this);
-            enabled = false;
-            return;
-        }
-
-        playerController =
-            playerInput.GetComponent<PlayerController>();
-
-        survival =
-            playerInput.GetComponent<PlayerSurvival>();
-
-        for (int i = 0; i < 10; i++)
-        {
-            int key = (i + 1) % 10;
-
-            slotActions[i] = playerInput.actions.FindAction(
-                "Player/Hotbar" + key);
-
-            if (slotActions[i] == null)
+            playerController = playerInput.GetComponent<PlayerController>();
+            for (int i = 0; i < 10; i++)
             {
-                Debug.LogError(
-                    "Missing hotbar input action: Hotbar" + key,
-                    this);
+                string actionName = i == 9
+                    ? "Player/Hotbar0"
+                    : $"Player/Hotbar{i + 1}";
+
+                slotKeys[i] =
+                    playerInput.actions.FindAction(actionName, false);
+            
             }
+
+            //useKey = playerInput.actions.FindAction(
+                //"Player/UseItem", false);
         }
 
-        Subscribe();
-        RefreshHotbar();
-    }
-
-    private void OnEnable()
-    {
-        if (subscribed == false && playerController != null)
+        for (int i = 0; i < slotButtons.Length; i++)
         {
-            Subscribe();
-            RefreshHotbar();
-        }
-    }
+            if (slotButtons[i] == null)
+                continue;
 
-    private void Subscribe()
-    {
-        if (subscribed || hotbar == null)
-            return;
+            int index = i;
 
-        hotbar.OnHotbarChanged += RefreshHotbar;
-        subscribed = true;
-    }
+            labels[i] =
+                slotButtons[i].GetComponentInChildren<TMP_Text>();
 
-    private void OnDisable()
-    {
-        if (subscribed && hotbar != null)
-        {
-            hotbar.OnHotbarChanged -= RefreshHotbar;
-            subscribed = false;
+            slotButtons[i].onClick.AddListener(
+                () => SelectSlot(index));
+
+            slotButtons[i].transition =
+                Selectable.Transition.None;
         }
     }
 
     private void Update()
     {
-        if (hotbar == null || playerController == null ||
-            survival == null)
-            return;
-
-        // Prevent hotbar input in restricted states.
-        if (survival.IsDead ||
-            playerController.IsReadingBook ||
-            !playerController.isActiveAndEnabled ||
-            inventoryCraftingPanel.activeInHierarchy ||
-            Cursor.lockState != CursorLockMode.Locked ||
-            Time.timeScale <= 0f)
-            return;
-
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < slotKeys.Length; i++)
         {
-            if (slotActions[i] != null &&
-                slotActions[i].WasPressedThisFrame())
+            if (slotKeys[i] != null && slotKeys[i].WasPressedThisFrame())
             {
-                hotbar.ActivateSlot(i);
-                break;
+                SelectSlot(i);
+            }
+
+            if (useKey != null &&
+                useKey.WasPressedThisFrame() &&
+                (!playerController || !playerController.HandledInteractionThisFrame) &&
+                inventory != null)
+            {
+                inventory.UseItemInSlot(selectedSlot);
+            }
+
+            UpdateLabels();
+        }
+    }
+
+    private void SelectSlot(int slot)
+    {
+        selectedSlot = slot;
+        UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        for (int i = 0; i < slotButtons.Length; i++)
+        {
+            if (slotButtons[i] == null ||
+                slotButtons[i].image == null)
+                continue;
+
+            slotButtons[i].image.color =
+                i == selectedSlot
+                    ? selectedColour
+                    : normalColour;
+        }
+    }
+
+    private void UpdateLabels()
+    {
+        for (int i = 0; i < labels.Length; i++)
+        {
+            if (labels[i] == null)
+                continue;
+
+            string number = i == 9 ? "0" : (i + 1).ToString();
+
+            if (inventory != null &&
+                i < inventory.GetSlotCount())
+            {
+                labels[i].text =
+                    $"{number}\n{inventory.GetItemName(i)}: " +
+                    inventory.GetItemCount(i);
+            }
+            else
+            {
+                labels[i].text = $"{number}\nEmpty";
             }
         }
     }
 
-    public void RefreshHotbar()
+    private void Start()
     {
-        if (hotbar == null)
-            return;
-
-        for (int i = 0; i < slots.Length && i < 10; i++)
-        {
-            HotbarSlotUI slot = slots[i];
-
-            if (slot == null)
-                continue;
-
-            string itemName = hotbar.GetItemName(i);
-            int quantity = hotbar.GetItemCount(i);
-            ItemData data = hotbar.GetItemData(i);
-
-            bool occupied =
-                !string.IsNullOrEmpty(itemName) &&
-                quantity > 0;
-
-            bool selected = hotbar.SelectedSlot == i;
-
-            if (slot.slotNumber != null)
-            {
-                slot.slotNumber.text =
-                    ((i + 1) % 10).ToString();
-            }
-
-            if (slot.itemQuantity != null)
-            {
-                slot.itemQuantity.text =
-                    occupied ? quantity.ToString() : "";
-            }
-
-            if (slot.itemIcon != null)
-            {
-                slot.itemIcon.sprite =
-                    data != null ? data.icon : null;
-
-                slot.itemIcon.enabled =
-                    occupied && slot.itemIcon.sprite != null;
-            }
-
-            if (slot.background != null)
-            {
-                slot.background.color =
-                    selected ? selectedColour : normalColour;
-            }
-
-            if (slot.outline != null)
-            {
-                slot.outline.effectColor =
-                    selected ? selectedOutline : normalOutline;
-            }
-        }
+        UpdateSelection();
+        UpdateLabels();
     }
 }
