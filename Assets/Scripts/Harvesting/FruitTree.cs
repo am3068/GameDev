@@ -4,7 +4,7 @@ using UnityEngine;
 public class FruitTree : MonoBehaviour
 {
     [SerializeField] private Transform fruits;
-    [SerializeField] private float scatterForce = 1.5f;
+    [SerializeField] private float scatterForce = 0.5f;
     private int strikes;
     private bool harvested;
 
