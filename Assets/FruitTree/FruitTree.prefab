@@ -51,6 +51,7 @@ GameObject:
   - component: {fileID: 4143100607561093314}
   - component: {fileID: 7726601528245126572}
   - component: {fileID: 6284439064631213676}
+  - component: {fileID: 2707220040363165946}
   m_Layer: 0
   m_Name: FruitTree
   m_TagString: Untagged
@@ -66,7 +67,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7230978286084547949}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -9, y: 2.8900003, z: 11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -143,8 +144,22 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.43, y: 2.9, z: 0.48}
-  m_Center: {x: -0.18, y: 0.97, z: -0.15}
+  m_Size: {x: 0.43, y: 2.78, z: 0.48}
+  m_Center: {x: -0.18, y: 1.77, z: -0.15}
+--- !u!114 &2707220040363165946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7230978286084547949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a128b2c4a38e5514b82890ec4a29446b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fruits: {fileID: 8243209872617819786}
+  scatterForce: 0.15
 --- !u!1001 &493981967803447717
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -119,7 +119,7 @@ public class CraftingMenu : MonoBehaviour
         if (IsOpen)
             DrawPanel(width, height);
         else if (CanStayOpen())
-            GUI.Label(new Rect(12f, height - 92f, 260f, 22f), "[Tab] Crafting    [Q] Switch item", hintStyle);
+            GUI.Label(new Rect(12f, height - 92f, 400f, 22f), "[Tab] Crafting    [Q] Switch item    [F] Consume Food", hintStyle);
 
         if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)
         {
