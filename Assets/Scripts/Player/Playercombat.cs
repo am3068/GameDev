@@ -19,6 +19,7 @@ public class PlayerCombat : MonoBehaviour
     void Update()
     {
         if (Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked &&
+            !CraftingMenu.IsOpen &&
             (!player || (player.isActiveAndEnabled && !player.IsReadingBook)) &&
             Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame)
@@ -44,6 +45,23 @@ public class PlayerCombat : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, attackRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
+            // fruit tree harvesting
+            var tree = hit.collider.GetComponentInParent<FruitTree>();
+
+            if (tree)
+            {
+                var crafting = GetComponent<CraftingSystem>();
+
+                if (held &&
+                    held.Held == EquipmentVisuals.HeldItem.Pickaxe &&
+                    crafting && crafting.PickaxeTier > 0)
+                {
+                    tree.Strike();
+                }
+
+                return;
+            }
+            //enemy detection
             if (hit.collider.CompareTag("Enemy") ||
                 hit.collider.transform.root.CompareTag("Enemy"))
             {

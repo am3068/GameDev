@@ -1,6 +1,6 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -36,7 +36,9 @@ public class PlayerController : MonoBehaviour
     private const float BookMarkerRange = 6f;
     private const float PortalMarkerRange = 12f;
     private const float CrystalMarkerRange = 12f;
-    private readonly RaycastHit[] interactionHits = new RaycastHit[32];
+    [Header("Interaction HUD")]
+    [SerializeField] private TMP_Text crosshair;
+    private bool canInteract;
     private readonly InteractionDisplay interactionDisplay = new InteractionDisplay();
     private PortalFogVisibility[] portals;
     private Camera interactionCamera;
@@ -128,6 +130,13 @@ public class PlayerController : MonoBehaviour
 
         Move();
         UpdateInteractionTarget();
+
+        // consume food
+        if (Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked && !CraftingMenu.IsOpen &&
+            Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && inventory != null)
+        {
+            inventory.ConsumeFood();
+        }
     }
 
     // Input Action: Move
@@ -162,6 +171,12 @@ public class PlayerController : MonoBehaviour
         }
 
         UpdateInteractionTarget();
+        if (!canInteract)
+        {
+            if (pickupTarget || portalTarget || bookTarget)
+                interactionFrame = Time.frameCount;
+            return;
+        }
         if (bookTarget)
         {
             interactionFrame = Time.frameCount;
@@ -195,69 +210,74 @@ public class PlayerController : MonoBehaviour
         pickupTarget = null;
         portalTarget = null;
         bookTarget = false;
-        if (!cameraTransform || Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+        canInteract = false;
+
+        if (!interactionCamera || IsReadingBook || CraftingMenu.IsOpen ||
+            Time.timeScale <= 0f || Cursor.lockState != CursorLockMode.Locked)
             return;
 
-        var ray = new Ray(cameraTransform.position, cameraTransform.forward);
-        float nearest = InteractionRange;
-        int count = Physics.RaycastNonAlloc(ray, interactionHits, InteractionRange,
+        Ray ray = interactionCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+        // Sort all hits so a nearer solid obstacle blocks targets behind it.
+        var hits = Physics.RaycastAll(ray, InteractionRange,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
-        for (int i = 0; i < count; i++)
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (var hit in hits)
         {
-            var hit = interactionHits[i];
-            if (!hit.collider || hit.transform.IsChildOf(transform) || hit.distance >= nearest)
+            Collider col = hit.collider;
+            if (!col || col.transform.IsChildOf(transform))
                 continue;
 
-            bool isPickup = inventory && InventorySystem.GetPickupName(hit.collider) != null;
-            if (hit.collider.isTrigger && !isPickup)
-                continue;
-
-            nearest = hit.distance;
-            pickupTarget = isPickup ? hit.collider : null;
-        }
-
-        if (bookRenderer && bookRenderer.gameObject.activeInHierarchy)
-        {
-            var bounds = bookRenderer.bounds;
-            bounds.Expand(.08f);
-            if (bounds.IntersectRay(ray, out float distance) && distance <= nearest)
+            if (survivorBook && col.transform.IsChildOf(survivorBook))
             {
                 bookTarget = true;
-                pickupTarget = null;
+                canInteract = true;
                 interactionPrompt = "[E] Read survivor's book";
                 return;
             }
-        }
 
-        if (pickupTarget)
-        {
-            string item = InventorySystem.GetPickupName(pickupTarget);
-            interactionPrompt = inventory.CanCollect(item) ? "[E] Collect " + item.ToLowerInvariant() : "Inventory full";
-            // Crafting (AI-generated, owner: Shuayb, see README): show which pickaxe is needed.
-            var crafting = GetComponent<CraftingSystem>();
-            string miningBlock = crafting ? crafting.GetMiningBlockReason(item) : null;
-            if (miningBlock != null)
-                interactionPrompt = miningBlock;
+            string item = inventory ? InventorySystem.GetPickupName(col) : null;
+            if (item != null)
+            {
+                pickupTarget = col;
+                var crafting = GetComponent<CraftingSystem>();
+                string miningBlock = crafting ? crafting.GetMiningBlockReason(item) : null;
+                canInteract = inventory.CanCollect(item) && miningBlock == null;
+                interactionPrompt = miningBlock ?? (canInteract
+                    ? "[E] Collect " + item.ToLowerInvariant() : "Inventory full");
+                return;
+            }
+
+            var portal = col.GetComponentInParent<PortalFogVisibility>();
+            if (portal)
+            {
+                if (!portal.IsActivated &&
+                    portal.GetApproachDistanceSquared(transform.position) <
+                    PortalInteractionRange * PortalInteractionRange)
+                {
+                    portalTarget = portal;
+                    interactionPrompt = portal.GetInteractionPrompt(inventory);
+                    canInteract = interactionPrompt != null &&
+                        !interactionPrompt.Contains("Portal locked");
+                }
+                return;
+            }
+
+            // Ignore unrelated triggers, but never interact through solid geometry.
+            if (!col.isTrigger)
+                return;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!crosshair)
             return;
-        }
 
-        if (portals == null)
-            return;
-
-        float bestDistance = PortalInteractionRange * PortalInteractionRange;
-        foreach (var portal in portals)
-        {
-            if (!portal)
-                continue;
-            float distance = portal.GetApproachDistanceSquared(transform.position);
-            if (distance >= bestDistance)
-                continue;
-            portalTarget = portal;
-            bestDistance = distance;
-        }
-
-        if (portalTarget)
-            interactionPrompt = portalTarget.GetInteractionPrompt(inventory);
+        bool visible = !IsReadingBook && !CraftingMenu.IsOpen &&
+            Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked;
+        crosshair.enabled = visible;
+        crosshair.color = canInteract ? Color.green : Color.white;
     }
 
     private void OnGUI()
@@ -337,6 +357,9 @@ public class PlayerController : MonoBehaviour
     {
         CloseBook();
         interactionPrompt = null;
+        canInteract = false;
+        if (crosshair)
+            crosshair.enabled = false;
     }
 
     // Input Action: Sprint
@@ -397,7 +420,7 @@ public class PlayerController : MonoBehaviour
         cameraTransform.localRotation =
             Quaternion.Euler(cameraPitch, 0f, 0f);
 
-        
+
         lookInput = Vector2.zero;
     }
 
@@ -434,7 +457,7 @@ public class PlayerController : MonoBehaviour
 
         Vector3 velocity = horizontalMovement * currentSpeed;
 
-        
+
         velocity.y = verticalVelocity;
 
         controller.Move(velocity * Time.deltaTime);
