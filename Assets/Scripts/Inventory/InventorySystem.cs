@@ -18,6 +18,8 @@ public class InventorySystem : MonoBehaviour
     {
         if (!target || !target.gameObject.activeInHierarchy)
             return null;
+        if (target.TryGetComponent<MedicalPickup>(out var medicine))
+            return medicine.ItemName;
 
         if (target.TryGetComponent<CrystalShard>(out var shard))
             return shard.ItemName;

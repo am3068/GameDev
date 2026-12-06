@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028331, g: 0.2257133, b: 0.3069217, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -1877,6 +1877,7 @@ GameObject:
   - component: {fileID: 176357636}
   - component: {fileID: 2260301102}
   - component: {fileID: 2260301202}
+  - component: {fileID: 2260301203}
   m_Layer: 0
   m_Name: SnowTerrain
   m_TagString: Untagged
@@ -9653,6 +9654,7 @@ GameObject:
   - component: {fileID: 1120337526}
   - component: {fileID: 1120337527}
   - component: {fileID: 2260301200}
+  - component: {fileID: 2260301205}
   m_Layer: 0
   m_Name: StartingTerrain
   m_TagString: Untagged
@@ -15852,6 +15854,63 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6223553936845113312, guid: a68d827fdb3048e46928bff7883c7c2c, type: 3}
   m_PrefabInstance: {fileID: 1722233265}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1736543825
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1875161217831160465, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_Name
+      value: FOB_LOD
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13.099077
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 13.542036
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -27.053938
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1875161217831392945, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2f9ac039a10be514dbfc03631d59a9c0, type: 3}
 --- !u!1001 &1741363723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18912,6 +18971,7 @@ GameObject:
   - component: {fileID: 1949728314}
   - component: {fileID: 2260301101}
   - component: {fileID: 2260301201}
+  - component: {fileID: 2260301204}
   m_Layer: 0
   m_Name: ForestTerrain
   m_TagString: Untagged
@@ -20569,6 +20629,69 @@ MonoBehaviour:
   roamingEnemies: 5
   forestGemPrefab: {fileID: 0}
   guardianPortal: {fileID: 0}
+--- !u!114 &2260301203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176357632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  buildings:
+  - {fileID: 5065169982318847687, guid: 95a69ae2ec681024191935600de0f94c, type: 3}
+  - {fileID: 3121230419252380461, guid: 72dc47e1e238067448be00081f51e2a2, type: 3}
+  - {fileID: 7328565826161009601, guid: 15960efa0cc88484bb7a118ba1c4fb47, type: 3}
+  roofMaterial: {fileID: 2100000, guid: 43ce73d7acf777e43bafc3df850299ad, type: 2}
+  table: {fileID: 1913783745208930, guid: dedbe4995cba5524e88567108388f7cc, type: 3}
+  medkit: {fileID: 7888358981939075044, guid: f281bc33191a33d48aaa6b157ebaa913, type: 3}
+  bandages: {fileID: 216043043027239904, guid: b2ca064993d295c48bc82d03be79531a, type: 3}
+  count: 6
+--- !u!114 &2260301204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949728309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  buildings:
+  - {fileID: 5065169982318847687, guid: 95a69ae2ec681024191935600de0f94c, type: 3}
+  - {fileID: 3121230419252380461, guid: 72dc47e1e238067448be00081f51e2a2, type: 3}
+  - {fileID: 7328565826161009601, guid: 15960efa0cc88484bb7a118ba1c4fb47, type: 3}
+  roofMaterial: {fileID: 2100000, guid: ab0b81f2421b9374eb0d4e15fc3b7e37, type: 2}
+  table: {fileID: 1913783745208930, guid: dedbe4995cba5524e88567108388f7cc, type: 3}
+  medkit: {fileID: 7888358981939075044, guid: f281bc33191a33d48aaa6b157ebaa913, type: 3}
+  bandages: {fileID: 216043043027239904, guid: b2ca064993d295c48bc82d03be79531a, type: 3}
+  count: 6
+--- !u!114 &2260301205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120337522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  buildings:
+  - {fileID: 5065169982318847687, guid: 95a69ae2ec681024191935600de0f94c, type: 3}
+  - {fileID: 3121230419252380461, guid: 72dc47e1e238067448be00081f51e2a2, type: 3}
+  - {fileID: 7328565826161009601, guid: 15960efa0cc88484bb7a118ba1c4fb47, type: 3}
+  roofMaterial: {fileID: 2100000, guid: ab0b81f2421b9374eb0d4e15fc3b7e37, type: 2}
+  table: {fileID: 1913783745208930, guid: dedbe4995cba5524e88567108388f7cc, type: 3}
+  medkit: {fileID: 7888358981939075044, guid: f281bc33191a33d48aaa6b157ebaa913, type: 3}
+  bandages: {fileID: 216043043027239904, guid: b2ca064993d295c48bc82d03be79531a, type: 3}
+  count: 2
 --- !u!114 &2260301212 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8885214076733560299, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
@@ -20723,3 +20846,4 @@ SceneRoots:
   - {fileID: 1249606029}
   - {fileID: 248664588}
   - {fileID: 967360058}
+  - {fileID: 1736543825}
