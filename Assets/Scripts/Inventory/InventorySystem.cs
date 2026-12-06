@@ -103,6 +103,21 @@ public class InventorySystem : MonoBehaviour
         return true;
     }
 
+    //find food in the inventory regardless of what slot it is in
+    public void ConsumeFood()
+    {
+        int slot = itemNames.IndexOf("Food");
+
+        if (slot >= 0)
+        {
+            UseItemInSlot(slot);
+        }
+        else
+        {
+            Debug.Log("No food available.");
+        }
+    }
+
     public void UseItemInSlot(int slot)
     {
         if (survival == null || survival.IsDead)
