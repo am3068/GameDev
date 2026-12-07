@@ -43,6 +43,8 @@ public class CraftingSystem : MonoBehaviour
     private void Awake()
     {
         inventory = GetComponent<InventorySystem>();
+        if (!recipes.Exists(recipe => recipe.output == ItemNames.Torch))
+            recipes.Add(TorchRecipe());
         visuals = GetComponent<EquipmentVisuals>();
     }
 
@@ -251,6 +253,10 @@ public class CraftingSystem : MonoBehaviour
 
     // ------------------------------------------------------------ recipe table
 
+    private static CraftingRecipe TorchRecipe() =>
+        new CraftingRecipe(ItemNames.Torch, 1, "Handheld light (Q to equip)", true,
+            new Ingredient(ItemNames.Wood, 1), new Ingredient(ItemNames.MetalScraps, 1));
+
     private static List<CraftingRecipe> DefaultRecipes()
     {
         // Short helper so the table below reads like the design doc.
@@ -259,6 +265,7 @@ public class CraftingSystem : MonoBehaviour
 
         return new List<CraftingRecipe>
         {
+            TorchRecipe(),
             new CraftingRecipe(ItemNames.ScrapSword, 1, "Basic melee weapon", true,
                 I(ItemNames.MetalScraps, 2), I(ItemNames.Wood, 1)),
 

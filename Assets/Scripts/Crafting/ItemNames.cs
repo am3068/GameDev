@@ -4,6 +4,7 @@
 // break a recipe. These strings must match what InventorySystem stores.
 public static class ItemNames
 {
+    public const string Torch = "Torch";
     // Basic resources
     public const string Wood = "Wood";
     public const string Stone = "Stone";

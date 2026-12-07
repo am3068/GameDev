@@ -13,7 +13,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(CraftingSystem))]
 public class EquipmentVisuals : MonoBehaviour
 {
-    public enum HeldItem { Fists, Sword, Pickaxe, Bow }
+    public enum HeldItem { Fists, Sword, Pickaxe, Bow, Torch }
 
     [Header("Position in front of the camera")]
     [SerializeField] private Vector3 rightHandOffset = new Vector3(0.36f, -0.36f, 0.72f);
@@ -114,6 +114,7 @@ public class EquipmentVisuals : MonoBehaviour
             case ItemNames.ReinforcedPickaxe:
             case ItemNames.HardenedPickaxe: return HeldItem.Pickaxe;
             case ItemNames.Bow: return HeldItem.Bow;
+            case ItemNames.Torch: return HeldItem.Torch;
             default: return null;
         }
     }
@@ -125,6 +126,7 @@ public class EquipmentVisuals : MonoBehaviour
             case HeldItem.Sword: return crafting.CurrentSword != null;
             case HeldItem.Pickaxe: return crafting.PickaxeTier > 0;
             case HeldItem.Bow: return crafting.HasItem(ItemNames.Bow);
+            case HeldItem.Torch: return crafting.HasItem(ItemNames.Torch);
             default: return true;
         }
     }
@@ -146,7 +148,7 @@ public class EquipmentVisuals : MonoBehaviour
             CycleHeldItem();
 
         if (CanAct && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
-            swingTimer <= 0f && Held != HeldItem.Bow)
+            swingTimer <= 0f && Held != HeldItem.Bow && Held != HeldItem.Torch)
             swingTimer = swingSeconds;
 
         RefreshModels();
@@ -159,7 +161,7 @@ public class EquipmentVisuals : MonoBehaviour
         HeldItem next = Held;
         do
         {
-            next = (HeldItem)(((int)next + 1) % 4);
+            next = (HeldItem)(((int)next + 1) % 5);
         } while (!Owns(next) && next != start);
 
         if (next == start)
@@ -177,6 +179,7 @@ public class EquipmentVisuals : MonoBehaviour
             case HeldItem.Sword: return crafting.CurrentSword;
             case HeldItem.Pickaxe: return CraftingSystem.PickaxeName(crafting.PickaxeTier);
             case HeldItem.Bow: return ItemNames.Bow;
+            case HeldItem.Torch: return ItemNames.Torch;
             default: return null;
         }
     }
@@ -214,6 +217,7 @@ public class EquipmentVisuals : MonoBehaviour
         }
 
         Vector3 offset = rightHandOffset, rotation = rightHandRotation;
+        if (Held == HeldItem.Torch) { offset = new Vector3(0.34f, -0.32f, 0.65f); rotation = new Vector3(-8f, 0f, -8f); }
         if (Held == HeldItem.Pickaxe) { offset = pickaxeOffset; rotation = pickaxeRotation; }
         if (Held == HeldItem.Bow) { offset = bowOffset; rotation = bowRotation; }
 
@@ -246,6 +250,9 @@ public class EquipmentVisuals : MonoBehaviour
 
         switch (item)
         {
+            case ItemNames.Torch:
+                BuildTorch();
+                break;
             // Each case tries the imported model first, then falls back to blocks.
             case ItemNames.ScrapSword:
                 if (!TryPackModel("sword", new Color(0.55f, 0.5f, 0.46f), Color.black, 0.62f, 0.12f))
@@ -277,6 +284,23 @@ public class EquipmentVisuals : MonoBehaviour
         }
     }
 
+    private void BuildTorch()
+    {
+        var prefab = Resources.Load<GameObject>("HeldTorch");
+        if (!prefab) return;
+        var torch = Instantiate(prefab, rightHand, false);
+        torch.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+        foreach (var collider in torch.GetComponentsInChildren<Collider>())
+            collider.enabled = false;
+        var lightObject = new GameObject("Torch Light");
+        lightObject.transform.SetParent(torch.transform, false);
+        lightObject.transform.localPosition = new Vector3(0f, 0.58f, 0f);
+        var light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.64f, 0.28f);
+        light.range = 10f;
+        light.intensity = 2f;
+    }
     private void Sword(Color blade, Color guard, Color glow, Color handle)
     {
         Part(rightHand, handle, new Vector3(0f, 0.06f, 0f), new Vector3(0.035f, 0.2f, 0.035f));
