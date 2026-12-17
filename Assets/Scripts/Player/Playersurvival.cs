@@ -1,7 +1,14 @@
+using System;
 using UnityEngine;
 
 public class PlayerSurvival : MonoBehaviour
 {
+    public event Action<float> OnTakeDamage;
+    public event Action<float> OnHeal;
+    public event Action OnDied;
+    public event Action OnHungerZero;
+    public event Action<float> OnHungerRestored;
+    
     [Header("Health")]
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float currentHealth;
@@ -17,6 +24,7 @@ public class PlayerSurvival : MonoBehaviour
     [SerializeField] private float starvationDamagePerSecond = 5f;
 
     private bool isDead;
+    private bool isHungry;
 
     // Values available to the UI, inventory and enemy AI.
     public float CurrentHealth => currentHealth;
@@ -36,19 +44,22 @@ public class PlayerSurvival : MonoBehaviour
         if (isDead)
             return;
 
-        // hunger decreases
+        // Hunger decreases over time
         currentHunger = Mathf.Max(
             0f,
             currentHunger - hungerDrainPerSecond * Time.deltaTime
         );
 
-        // starvation damages player once hunger = 0
-        if (currentHunger <= 0f)
+        // Mark player as hungry once hunger reaches 0
+        if (currentHunger <= 0f && !isHungry)
         {
-            TakeDamage(
-                starvationDamagePerSecond * Time.deltaTime
-            );
+            isHungry = true;
+            OnHungerZero?.Invoke();
         }
+        
+        // Starvation damages player once hunger is 0
+        if (isHungry)
+            TakeDamage(starvationDamagePerSecond * Time.deltaTime);
     }
 
     public void TakeDamage(float amount)
@@ -62,9 +73,9 @@ public class PlayerSurvival : MonoBehaviour
         );
 
         if (currentHealth <= 0f)
-        {
             Die();
-        }
+        
+        OnTakeDamage?.Invoke(amount);
     }
 
     public void RestoreHealth(float amount)
@@ -76,6 +87,8 @@ public class PlayerSurvival : MonoBehaviour
             maxHealth,
             currentHealth + amount
         );
+        
+        OnHeal?.Invoke(amount);
     }
 
     public void RestoreHunger(float amount)
@@ -87,11 +100,20 @@ public class PlayerSurvival : MonoBehaviour
             maxHunger,
             currentHunger + amount
         );
+        
+        if (isHungry) 
+            isHungry = false;
+        
+        OnHungerRestored?.Invoke(amount);
     }
 
     private void Die()
     {
         isDead = true;
+        
+        OnDied?.Invoke();
+        
+        enabled = false;
 
         // stop player movement once dead
         PlayerController controller =
