@@ -1951,7 +1951,6 @@ GameObject:
   - component: {fileID: 176357636}
   - component: {fileID: 2260301102}
   - component: {fileID: 2260301202}
-  - component: {fileID: 2260301203}
   m_Layer: 0
   m_Name: SnowTerrain
   m_TagString: Untagged
@@ -10073,7 +10072,6 @@ GameObject:
   - component: {fileID: 1120337526}
   - component: {fileID: 1120337527}
   - component: {fileID: 2260301200}
-  - component: {fileID: 2260301205}
   m_Layer: 0
   m_Name: StartingTerrain
   m_TagString: Untagged
@@ -19521,7 +19519,6 @@ GameObject:
   - component: {fileID: 1949728314}
   - component: {fileID: 2260301101}
   - component: {fileID: 2260301201}
-  - component: {fileID: 2260301204}
   m_Layer: 0
   m_Name: ForestTerrain
   m_TagString: Untagged
@@ -21179,42 +21176,6 @@ MonoBehaviour:
   roamingEnemies: 5
   forestGemPrefab: {fileID: 0}
   guardianPortal: {fileID: 0}
---- !u!114 &2260301203
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 176357632}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &2260301204
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949728309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &2260301205
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1120337522}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bf2c49d33402f14881ccb61314606dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &2260301212 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8885214076733560299, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
