@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PortalFogVisibility : MonoBehaviour
+public class PortalInteraction : MonoBehaviour, IInteractable
 {
     public enum Gem { None, Forest, Snow, Desert, Volcano }
 
@@ -59,6 +59,22 @@ public class PortalFogVisibility : MonoBehaviour
         return (playerPosition - approach).sqrMagnitude;
     }
 
+    public bool CanInteract(PlayerInteractor player, out string prompt)
+    {
+        const float range = 2f;
+        prompt = null;
+        if (IsActivated || GetApproachDistanceSquared(player.transform.position) >= range * range)
+            return false;
+
+        var inventory = player.Inventory;
+        prompt = GetInteractionPrompt(inventory);
+        return requiredGem == Gem.None || (HasDestination && inventory &&
+            (inventory.CountItem(GemName) > 0 || (UsesShards && inventory.CountItem(ShardName) >= ShardsPerGem)));
+    }
+
+    public bool Interact(PlayerInteractor player) =>
+        CanInteract(player, out _) && TryActivate(player.Inventory);
+
     public string GetInteractionPrompt(InventorySystem inventory)
     {
         if (IsActivated)
@@ -93,7 +109,7 @@ public class PortalFogVisibility : MonoBehaviour
         SetActivation(true);
         if (HasDestination)
         {
-            var returnPortal = teleporter.destination.GetComponentInParent<PortalFogVisibility>();
+            var returnPortal = teleporter.destination.GetComponentInParent<PortalInteraction>();
             if (returnPortal && !returnPortal.IsActivated)
                 returnPortal.SetActivation(true);
         }

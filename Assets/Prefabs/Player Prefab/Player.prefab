@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7312257259532427357}
   - component: {fileID: 3592716065310682366}
   - component: {fileID: 4916428912102886302}
+  - component: {fileID: 7850211646591432846}
   - component: {fileID: 6735628604122361170}
   - component: {fileID: 8885214076733560299}
   - component: {fileID: 549990745922251577}
@@ -171,7 +172,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spawnPoint: {fileID: 0}
-  survivorBook: {fileID: 0}
   moveSpeed: 4
   sprintSpeed: 10
   jumpHeight: 1
@@ -179,6 +179,19 @@ MonoBehaviour:
   cameraTransform: {fileID: 0}
   mouseSensitivity: 2
   maxLookAngle: 80
+--- !u!114 &7850211646591432846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6550291901621143074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57d649d278e84651bd7800c4fd8be793, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  survivorBook: {fileID: 0}
   crosshair: {fileID: 0}
 --- !u!114 &6735628604122361170
 MonoBehaviour:

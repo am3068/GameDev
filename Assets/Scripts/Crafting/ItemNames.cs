@@ -30,7 +30,7 @@ public static class ItemNames
     public const string DesertShard = "Desert Crystal Shard";
     public const string VolcanoShard = "Volcano Crystal Shard";
 
-    // Gems (names match PortalFogVisibility.GemName)
+    // Gems (names match PortalInteraction.GemName)
     public const string ForestGem = "Forest Gem";
     public const string SnowGem = "Snow Gem";
     public const string DesertGem = "Desert Gem";

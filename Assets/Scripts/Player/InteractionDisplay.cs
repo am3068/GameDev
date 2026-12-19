@@ -2,6 +2,15 @@ using UnityEngine;
 
 internal sealed class InteractionDisplay
 {
+    public string Prompt { get; private set; }
+    public bool CanInteract { get; private set; }
+
+    public void SetTarget(IInteractable target, string prompt, bool available)
+    {
+        Prompt = prompt;
+        CanInteract = available;
+    }
+
     private const string BookTitle = "Notes of a Fallen Survivor";
     private const string BookText =
         "I've been trapped on these islands for longer than I can remember.\n\n" +

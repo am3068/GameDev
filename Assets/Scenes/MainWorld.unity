@@ -2691,7 +2691,7 @@ PrefabInstance:
       propertyPath: starvationDamagePerSecond
       value: 5
       objectReference: {fileID: 0}
-    - target: {fileID: 4916428912102886302, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
+    - target: {fileID: 7850211646591432846, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
       propertyPath: crosshair
       value: 
       objectReference: {fileID: 1004414045}
@@ -2699,7 +2699,7 @@ PrefabInstance:
       propertyPath: spawnPoint
       value: 
       objectReference: {fileID: 1471206599}
-    - target: {fileID: 4916428912102886302, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
+    - target: {fileID: 7850211646591432846, guid: 3380704799bbd417cb1f0e219e9d6de2, type: 3}
       propertyPath: survivorBook
       value: 
       objectReference: {fileID: 1903930691}
