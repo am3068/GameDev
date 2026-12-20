@@ -66,45 +66,60 @@ public class PlayerSurvival : MonoBehaviour
     {
         if (isDead || amount <= 0f)
             return;
+        
+        // Store health before calculating damage to calculate difference
+        float healthBeforeDamage = currentHealth;
 
         currentHealth = Mathf.Max(
             0f,
             currentHealth - amount
         );
+        
+        float damageTaken = healthBeforeDamage - currentHealth;
 
         if (currentHealth <= 0f)
             Die();
         
-        OnTakeDamage?.Invoke(amount);
+        OnTakeDamage?.Invoke(damageTaken);
     }
 
     public void RestoreHealth(float amount)
     {
         if (isDead || amount <= 0f)
             return;
+        
+        // Store health before calculating heal to calculate difference
+        float healthBeforeHeal = currentHealth;
 
         currentHealth = Mathf.Min(
             maxHealth,
             currentHealth + amount
         );
         
-        OnHeal?.Invoke(amount);
+        float healingDone = currentHealth - healthBeforeHeal;
+        
+        OnHeal?.Invoke(healingDone);
     }
 
     public void RestoreHunger(float amount)
     {
         if (isDead || amount <= 0f)
             return;
+        
+        // Store hunger before calculating feed to calculate difference
+        float hungerBeforeRestore = currentHunger;
 
         currentHunger = Mathf.Min(
             maxHunger,
             currentHunger + amount
         );
         
+        float feedAmount = currentHunger - hungerBeforeRestore;
+        
         if (isHungry) 
             isHungry = false;
         
-        OnHungerRestored?.Invoke(amount);
+        OnHungerRestored?.Invoke(feedAmount);
     }
 
     private void Die()
