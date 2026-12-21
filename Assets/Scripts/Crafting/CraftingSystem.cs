@@ -26,11 +26,11 @@ public class CraftingSystem : MonoBehaviour
     [SerializeField] private bool requirePickaxeToMine = true;
 
     [Header("Recipes (Section 10 of the design doc)")]
-    [SerializeField] private List<CraftingRecipe> recipes = DefaultRecipes();
+    [SerializeField] private List<CraftingRecipeOld> recipes = DefaultRecipes();
 
     private InventorySystem inventory;
 
-    public IReadOnlyList<CraftingRecipe> Recipes => recipes;
+    public IReadOnlyList<CraftingRecipeOld> Recipes => recipes;
 
     // Fired after a successful craft with the crafted item's name
     // (EquipmentVisuals uses it to put new gear in the player's hand).
@@ -65,15 +65,15 @@ public class CraftingSystem : MonoBehaviour
     }
 
     // Returns null if the recipe can be crafted, otherwise the reason it can't.
-    public string GetCraftBlockReason(CraftingRecipe recipe)
+    public string GetCraftBlockReason(CraftingRecipeOld recipeOld)
     {
-        if (recipe == null || inventory == null)
+        if (recipeOld == null || inventory == null)
             return "Crafting unavailable";
 
-        if (recipe.onlyOne && inventory.CountItem(recipe.output) > 0)
+        if (recipeOld.onlyOne && inventory.CountItem(recipeOld.output) > 0)
             return "Already owned";
 
-        foreach (var ingredient in recipe.ingredients)
+        foreach (var ingredient in recipeOld.ingredients)
         {
             if (CountWithAlternative(ingredient) < ingredient.amount)
                 return "Missing " + ingredient.item;
@@ -81,21 +81,21 @@ public class CraftingSystem : MonoBehaviour
         return null;
     }
 
-    public bool CanCraft(CraftingRecipe recipe)
+    public bool CanCraft(CraftingRecipeOld recipeOld)
     {
-        return GetCraftBlockReason(recipe) == null;
+        return GetCraftBlockReason(recipeOld) == null;
     }
 
     // Spends the ingredients and adds the result. Returns a message for the UI.
-    public bool TryCraft(CraftingRecipe recipe, out string message)
+    public bool TryCraft(CraftingRecipeOld recipeOld, out string message)
     {
-        message = GetCraftBlockReason(recipe);
+        message = GetCraftBlockReason(recipeOld);
         if (message != null)
             return false;
 
         // Spend ingredients, remembering what was taken so we can refund.
         var spent = new List<(string item, int amount)>();
-        foreach (var ingredient in recipe.ingredients)
+        foreach (var ingredient in recipeOld.ingredients)
         {
             int stillNeeded = ingredient.amount;
             int fromMain = Mathf.Min(stillNeeded, inventory.CountItem(ingredient.item));
@@ -120,17 +120,17 @@ public class CraftingSystem : MonoBehaviour
             }
         }
 
-        if (!inventory.AddItem(recipe.output, recipe.outputAmount))
+        if (!inventory.AddItem(recipeOld.output, recipeOld.outputAmount))
         {
             Refund(spent);
             message = "Inventory full";
             return false;
         }
 
-        message = recipe.outputAmount > 1
-            ? $"Crafted {recipe.outputAmount} x {recipe.output}"
-            : "Crafted " + recipe.output;
-        Crafted?.Invoke(recipe.output);
+        message = recipeOld.outputAmount > 1
+            ? $"Crafted {recipeOld.outputAmount} x {recipeOld.output}"
+            : "Crafted " + recipeOld.output;
+        Crafted?.Invoke(recipeOld.output);
         return true;
     }
 
@@ -253,66 +253,66 @@ public class CraftingSystem : MonoBehaviour
 
     // ------------------------------------------------------------ recipe table
 
-    private static CraftingRecipe TorchRecipe() =>
-        new CraftingRecipe(ItemNames.Torch, 1, "Handheld light (Q to equip)", true,
+    private static CraftingRecipeOld TorchRecipe() =>
+        new CraftingRecipeOld(ItemNames.Torch, 1, "Handheld light (Q to equip)", true,
             new Ingredient(ItemNames.Wood, 1), new Ingredient(ItemNames.MetalScraps, 1));
 
-    private static List<CraftingRecipe> DefaultRecipes()
+    private static List<CraftingRecipeOld> DefaultRecipes()
     {
         // Short helper so the table below reads like the design doc.
         Ingredient I(string item, int amount, string alternative = null) =>
             new Ingredient(item, amount, alternative);
 
-        return new List<CraftingRecipe>
+        return new List<CraftingRecipeOld>
         {
             TorchRecipe(),
-            new CraftingRecipe(ItemNames.ScrapSword, 1, "Basic melee weapon", true,
+            new CraftingRecipeOld(ItemNames.ScrapSword, 1, "Basic melee weapon", true,
                 I(ItemNames.MetalScraps, 2), I(ItemNames.Wood, 1)),
 
-            new CraftingRecipe(ItemNames.ScrapPickaxe, 1, "Mine Snow Crystal Shards", true,
+            new CraftingRecipeOld(ItemNames.ScrapPickaxe, 1, "Mine Snow Crystal Shards", true,
                 I(ItemNames.MetalScraps, 2), I(ItemNames.Stone, 2), I(ItemNames.Wood, 1)),
 
-            new CraftingRecipe(ItemNames.BasicArmour, 1, "Basic damage protection", true,
+            new CraftingRecipeOld(ItemNames.BasicArmour, 1, "Basic damage protection", true,
                 I(ItemNames.Wool, 3), I(ItemNames.MetalScraps, 1)),
 
-            new CraftingRecipe(ItemNames.Bow, 1, "Ranged weapon", true,
+            new CraftingRecipeOld(ItemNames.Bow, 1, "Ranged weapon", true,
                 I(ItemNames.Wood, 2), I(ItemNames.Wool, 1), I(ItemNames.RustedPowerCore, 1)),
 
-            new CraftingRecipe(ItemNames.Arrow, 10, "Bow ammunition", false,
+            new CraftingRecipeOld(ItemNames.Arrow, 10, "Bow ammunition", false,
                 I(ItemNames.Wood, 1), I(ItemNames.Stone, 1)),
 
-            new CraftingRecipe(ItemNames.IceSword, 1, "Stronger melee weapon", true,
+            new CraftingRecipeOld(ItemNames.IceSword, 1, "Stronger melee weapon", true,
                 I(ItemNames.ScrapSword, 1), I(ItemNames.IceCrystal, 2),
                 I(ItemNames.FrozenPowerCore, 1, ItemNames.PowerCore)),
 
-            new CraftingRecipe(ItemNames.ReinforcedPickaxe, 1, "Mine Desert Crystal Shards", true,
+            new CraftingRecipeOld(ItemNames.ReinforcedPickaxe, 1, "Mine Desert Crystal Shards", true,
                 I(ItemNames.ScrapPickaxe, 1), I(ItemNames.IceCrystal, 2), I(ItemNames.MechanicalGear, 1)),
 
-            new CraftingRecipe(ItemNames.WinterArmour, 1, "Damage and cold protection", true,
+            new CraftingRecipeOld(ItemNames.WinterArmour, 1, "Damage and cold protection", true,
                 I(ItemNames.BasicArmour, 1), I(ItemNames.PolarBearHide, 2),
                 I(ItemNames.FrozenPowerCore, 1, ItemNames.PowerCore)),
 
-            new CraftingRecipe(ItemNames.DesertSword, 1, "Strongest melee weapon", true,
+            new CraftingRecipeOld(ItemNames.DesertSword, 1, "Strongest melee weapon", true,
                 I(ItemNames.IceSword, 1), I(ItemNames.DesertOre, 2),
                 I(ItemNames.DesertPowerCore, 1, ItemNames.PowerCore)),
 
-            new CraftingRecipe(ItemNames.HardenedPickaxe, 1, "Mine Volcano Crystal Shards", true,
+            new CraftingRecipeOld(ItemNames.HardenedPickaxe, 1, "Mine Volcano Crystal Shards", true,
                 I(ItemNames.ReinforcedPickaxe, 1), I(ItemNames.DesertOre, 2), I(ItemNames.MechanicalGear, 1)),
 
-            new CraftingRecipe(ItemNames.DesertArmour, 1, "Damage and heat protection", true,
+            new CraftingRecipeOld(ItemNames.DesertArmour, 1, "Damage and heat protection", true,
                 I(ItemNames.WinterArmour, 1), I(ItemNames.CamelHide, 2),
                 I(ItemNames.DesertPowerCore, 1, ItemNames.PowerCore)),
 
-            new CraftingRecipe(ItemNames.Medkit, 1, "Restore 100% health", false,
+            new CraftingRecipeOld(ItemNames.Medkit, 1, "Restore 100% health", false,
                 I(ItemNames.MedicalSupplies, 3)),
 
-            new CraftingRecipe(ItemNames.SnowGem, 1, "Unlock Snow Portal", false,
+            new CraftingRecipeOld(ItemNames.SnowGem, 1, "Unlock Snow Portal", false,
                 I(ItemNames.SnowShard, 3)),
 
-            new CraftingRecipe(ItemNames.DesertGem, 1, "Unlock Desert Portal", false,
+            new CraftingRecipeOld(ItemNames.DesertGem, 1, "Unlock Desert Portal", false,
                 I(ItemNames.DesertShard, 3)),
 
-            new CraftingRecipe(ItemNames.VolcanoGem, 1, "Unlock Volcano Portal", false,
+            new CraftingRecipeOld(ItemNames.VolcanoGem, 1, "Unlock Volcano Portal", false,
                 I(ItemNames.VolcanoShard, 3)),
         };
     }

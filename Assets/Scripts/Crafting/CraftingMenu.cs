@@ -157,18 +157,18 @@ public class CraftingMenu : MonoBehaviour
         GUI.EndScrollView();
     }
 
-    private void DrawRow(CraftingRecipe recipe, Rect row, int index)
+    private void DrawRow(CraftingRecipeOld recipeOld, Rect row, int index)
     {
         Fill(row, index % 2 == 0 ? new Color(1f, 1f, 1f, 0.05f) : new Color(1f, 1f, 1f, 0.02f));
 
-        string title = recipe.outputAmount > 1 ? $"{recipe.output} (x{recipe.outputAmount})" : recipe.output;
+        string title = recipeOld.outputAmount > 1 ? $"{recipeOld.output} (x{recipeOld.outputAmount})" : recipeOld.output;
         GUI.Label(new Rect(row.x + 10f, row.y + 3f, 200f, 22f), title, nameStyle);
-        GUI.Label(new Rect(row.x + 10f, row.y + 24f, 200f, 20f), recipe.purpose, smallStyle);
+        GUI.Label(new Rect(row.x + 10f, row.y + 24f, 200f, 20f), recipeOld.purpose, smallStyle);
 
         // Ingredients: green if you have enough, red if not.
         float x = row.x + 215f;
         float lineY = row.y + 3f;
-        foreach (var ingredient in recipe.ingredients)
+        foreach (var ingredient in recipeOld.ingredients)
         {
             int have = crafting.CountWithAlternative(ingredient);
             string label = $"{Mathf.Min(have, ingredient.amount)}/{ingredient.amount} {ingredient.item}";
@@ -186,12 +186,12 @@ public class CraftingMenu : MonoBehaviour
             x += w + 10f;
         }
 
-        string blocked = crafting.GetCraftBlockReason(recipe);
+        string blocked = crafting.GetCraftBlockReason(recipeOld);
         bool owned = blocked == "Already owned";
         GUI.enabled = blocked == null;
         if (GUI.Button(new Rect(row.xMax - 88f, row.y + 9f, 80f, 28f), owned ? "Owned" : "Craft", buttonStyle))
         {
-            crafting.TryCraft(recipe, out string result);
+            crafting.TryCraft(recipeOld, out string result);
             ShowMessage(result);
         }
         GUI.enabled = true;
