@@ -10,7 +10,7 @@ public class ItemData : ScriptableObject
     public ItemCategories itemCategory;
     
     [Header("Inventory configuration")]
-    public int maxStackSize = 1;
+    [Min(1)] public int maxStackSize = 1;
     [Tooltip("Usable items can be put into the hotbar.")] 
     public bool isUsable;
     
