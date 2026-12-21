@@ -1,4 +1,4 @@
-
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,12 +6,164 @@ public class InventorySystem : MonoBehaviour
 {
     private List<string> itemNames = new List<string>();
     private List<int> itemCounts = new List<int>();
-
     private PlayerSurvival survival;
+    
+    public event Action onInventoryAdd;
+    public event Action onInventoryRemove;
+
+    private static int inventorySize = 15;
+    private static int hotbarSize = 5;
+
+    private InventoryItem[] inventory = new InventoryItem[inventorySize];
+    // private InventoryUsableItem[] hotbar = new InventoryUsableItem[hotbarSize];
 
     private void Awake()
     {
         survival = GetComponent<PlayerSurvival>();
+    }
+
+    public InventoryItem[] GetInventory()
+    {
+        return inventory;
+    }
+
+    /// <summary>
+    /// Checks whether all the slots are occupied.
+    /// </summary>
+    /// <returns>Returns true if all slots are occupied</returns>
+    public bool IsInventoryFull()
+    {
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            if (IsSlotEmpty(i)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Check if a slot number has an item entry.
+    /// </summary>
+    /// <param name="slot">Slot number to check for</param>
+    /// <returns>Returns true if the slot is empty</returns>
+    public bool IsSlotEmpty(int slot)
+    {
+        return inventory[slot] == null;
+    }
+
+    /// <summary>
+    ///  Check whether the item is in the inventory.
+    /// </summary>
+    /// <param name="itemToCheck">The item to test for</param>
+    /// <returns>Returns true if the item is in inventory</returns>
+    public bool ContainsItem(ItemData itemToCheck)
+    {
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            // Skip empty slots
+            if (IsSlotEmpty(i)) continue;
+
+            if (inventory[i].itemData.Equals(itemToCheck))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Check whether a specific item can be added.
+    /// </summary>
+    /// <param name="itemToCheck">The item to test for</param>
+    /// <returns>Returns true if the item can be added</returns>
+    public bool CanAddItem(ItemData itemToCheck)
+    {
+        // Check if item exists in inventory and if there's space in the stack
+        if (ContainsItem(itemToCheck))
+        {
+            InventoryItem inventoryItem = null;
+            
+            for (int i = 0; i < inventory.Length; i++)
+            {
+                // Skip empty slots
+                if (inventory[i] == null) continue;
+
+                if (inventory[i].itemData.Equals(itemToCheck))
+                    inventoryItem = inventory[i];
+            }
+            
+            if (inventoryItem!.itemCount < inventoryItem.itemData.maxStackSize)
+                return false;
+        }
+        
+        // Check if inventory has space to add a new item
+        else if (IsInventoryFull()) return false;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Finds the next empty slot in the inventory.
+    /// </summary>
+    /// <returns>The index of the empty slot. -1 if inventory is full.</returns>
+    private int FindNextEmptySlot()
+    {
+        if (IsInventoryFull()) return -1;
+        
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            if (IsSlotEmpty(i)) return i;
+        }
+
+        return -1; // Catch all
+    }
+
+    /// <summary>
+    /// Add an item to the inventory.
+    /// Adds to a stack if the item is already in inventory,
+    /// otherwise creates a new entry.
+    /// </summary>
+    /// <param name="itemToAdd">The item to add</param>
+    public void AddToInventory(ItemData itemToAdd)
+    {
+        if (!CanAddItem(itemToAdd)) return;
+
+        // Add 1 to counter if item is in inventory
+        if (ContainsItem(itemToAdd))
+        {
+            InventoryItem inventoryItem = null;
+
+            for (int i = 0; i < inventory.Length; i++)
+            {
+                // Skip empty slots
+                if (inventory[i] == null) continue;
+
+                if (inventory[i].itemData.Equals(itemToAdd))
+                    inventoryItem = inventory[i];
+            }
+            
+            inventoryItem!.itemCount += 1;
+        }
+
+        // Add new entry to inventory.
+        else
+        {
+            InventoryItem newItem = new InventoryItem
+            {
+                itemData = itemToAdd,
+                itemCount = 1
+            };
+
+            int emptySlot = FindNextEmptySlot();
+            inventory[emptySlot] = newItem;
+        }
+        
+        onInventoryAdd?.Invoke();
+    }
+
+    public void RemoveFromInventory()
+    {
+        // TODO Implement
+        throw new NotImplementedException("The method is not implemented.");
+
+        onInventoryRemove?.Invoke();
     }
 
     public static string GetPickupName(Collider target)
