@@ -83,7 +83,7 @@ public class InventorySystem : MonoBehaviour
             for (int i = 0; i < inventory.Length; i++)
             {
                 // Skip empty slots
-                if (inventory[i] == null) continue;
+                if (IsSlotEmpty(i)) continue;
 
                 if (inventory[i].itemData.Equals(itemToCheck))
                     inventoryItem = inventory[i];
