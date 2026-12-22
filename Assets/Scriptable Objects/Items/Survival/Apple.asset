@@ -18,8 +18,9 @@ MonoBehaviour:
   itemCategory: 2
   maxStackSize: 10
   isUsable: 1
+  requiredPickaxeTier: 0
   item3DMesh: {fileID: -3645058858012553506, guid: a01c947ca988c63408f6602800432c52, type: 3}
   item3DMaterial: {fileID: 0}
   itemIcon: {fileID: 21300000, guid: e5154fcc7a1885e448a9c3b821576bab, type: 3}
   healthRestore: 0
-  hungerRestore: 10
+  hungerRestore: 20
