@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3afee746f3921254991e49f978832632, type: 3}
   m_Name: Wood
   m_EditorClassIdentifier: 
+  itemId: Wood
   itemName: Wood
   description: Chopped wood.
   itemCategory: 4

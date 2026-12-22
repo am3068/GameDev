@@ -1,10 +1,8 @@
 // AI-assisted (Claude Opus 5.5) - owner: Shuayb Mohamed - see README
 
-// Every item name used by crafting lives here, so a typo can't silently
-// break a recipe. These strings must match what InventorySystem stores.
+// Stable identifiers for item assets, independent of their display names.
 public static class ItemNames
 {
-    public const string Torch = "Torch";
     // Basic resources
     public const string Wood = "Wood";
     public const string Stone = "Stone";
@@ -30,7 +28,7 @@ public static class ItemNames
     public const string DesertShard = "Desert Crystal Shard";
     public const string VolcanoShard = "Volcano Crystal Shard";
 
-    // Gems (names match PortalInteraction.GemName)
+    // Gems (names match PortalInteraction.GemItem)
     public const string ForestGem = "Forest Gem";
     public const string SnowGem = "Snow Gem";
     public const string DesertGem = "Desert Gem";

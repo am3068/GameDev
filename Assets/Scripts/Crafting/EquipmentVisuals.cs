@@ -13,7 +13,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(CraftingSystem))]
 public class EquipmentVisuals : MonoBehaviour
 {
-    public enum HeldItem { Fists, Sword, Pickaxe, Bow, Torch }
+    public enum HeldItem { Fists, Sword, Pickaxe, Bow }
 
     [Header("Position in front of the camera")]
     [SerializeField] private Vector3 rightHandOffset = new Vector3(0.36f, -0.36f, 0.72f);
@@ -37,7 +37,8 @@ public class EquipmentVisuals : MonoBehaviour
     private Transform cameraTransform;
 
     private Transform rightHand, leftArm;
-    private string shownHeldModel = "", shownArmour = "";
+    private ItemData shownHeldModel, shownArmour;
+    private bool shownArrow;
     private float swingTimer;
 
     // Bow animation (driven by BowShooter): 0 = resting, 1 = fully drawn.
@@ -96,26 +97,14 @@ public class EquipmentVisuals : MonoBehaviour
     }
 
     // Hold whatever was just crafted, so the player sees it straight away.
-    private void OnCrafted(string item)
+    private void OnCrafted(ItemData item)
     {
-        HeldItem? kind = CategoryOf(item);
-        if (kind.HasValue)
-            Held = kind.Value;
-    }
-
-    private static HeldItem? CategoryOf(string item)
-    {
-        switch (item)
+        if (!(item is EquipmentItemData equipment)) return;
+        switch (equipment.equipmentKind)
         {
-            case ItemNames.ScrapSword:
-            case ItemNames.IceSword:
-            case ItemNames.DesertSword: return HeldItem.Sword;
-            case ItemNames.ScrapPickaxe:
-            case ItemNames.ReinforcedPickaxe:
-            case ItemNames.HardenedPickaxe: return HeldItem.Pickaxe;
-            case ItemNames.Bow: return HeldItem.Bow;
-            case ItemNames.Torch: return HeldItem.Torch;
-            default: return null;
+            case EquipmentItemData.Kind.Sword: Held = HeldItem.Sword; break;
+            case EquipmentItemData.Kind.Pickaxe: Held = HeldItem.Pickaxe; break;
+            case EquipmentItemData.Kind.Bow: Held = HeldItem.Bow; break;
         }
     }
 
@@ -125,8 +114,7 @@ public class EquipmentVisuals : MonoBehaviour
         {
             case HeldItem.Sword: return crafting.CurrentSword != null;
             case HeldItem.Pickaxe: return crafting.PickaxeTier > 0;
-            case HeldItem.Bow: return crafting.HasItem(ItemNames.Bow);
-            case HeldItem.Torch: return crafting.HasItem(ItemNames.Torch);
+            case HeldItem.Bow: return crafting.CurrentBow != null;
             default: return true;
         }
     }
@@ -148,7 +136,7 @@ public class EquipmentVisuals : MonoBehaviour
             CycleHeldItem();
 
         if (CanAct && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
-            swingTimer <= 0f && Held != HeldItem.Bow && Held != HeldItem.Torch)
+            swingTimer <= 0f && Held != HeldItem.Bow)
             swingTimer = swingSeconds;
 
         RefreshModels();
@@ -161,7 +149,7 @@ public class EquipmentVisuals : MonoBehaviour
         HeldItem next = Held;
         do
         {
-            next = (HeldItem)(((int)next + 1) % 5);
+            next = (HeldItem)(((int)next + 1) % 4);
         } while (!Owns(next) && next != start);
 
         if (next == start)
@@ -169,40 +157,39 @@ public class EquipmentVisuals : MonoBehaviour
 
         Held = next;
         if (menu)
-            menu.ShowMessage("Holding: " + (CurrentModelName() ?? "Fists"));
+            menu.ShowMessage("Holding: " + (CurrentModel()?.itemName ?? "Fists"));
     }
 
-    private string CurrentModelName()
+    private ItemData CurrentModel()
     {
         switch (Held)
         {
             case HeldItem.Sword: return crafting.CurrentSword;
-            case HeldItem.Pickaxe: return CraftingSystem.PickaxeName(crafting.PickaxeTier);
-            case HeldItem.Bow: return ItemNames.Bow;
-            case HeldItem.Torch: return ItemNames.Torch;
+            case HeldItem.Pickaxe: return crafting.CurrentPickaxe;
+            case HeldItem.Bow: return crafting.CurrentBow;
             default: return null;
         }
     }
 
     private void RefreshModels()
     {
-        string heldModel = CurrentModelName() ?? "";
-        if (Held == HeldItem.Bow && crafting.HasItem(ItemNames.Arrow))
-            heldModel += "+arrow";
-        if (heldModel != shownHeldModel)
+        var heldModel = CurrentModel();
+        bool arrow = Held == HeldItem.Bow && crafting.CurrentBow && crafting.HasItem(crafting.CurrentBow.ammunition);
+        if (heldModel != shownHeldModel || arrow != shownArrow)
         {
             shownHeldModel = heldModel;
+            shownArrow = arrow;
             Clear(rightHand);
             stringTop = stringBottom = nockedArrow = null;
-            BuildHeldItem(heldModel);
+            BuildHeldItem(heldModel ? heldModel.itemId : null);
         }
 
-        string armour = crafting.CurrentArmour ?? "";
+        var armour = crafting.CurrentArmour;
         if (armour != shownArmour)
         {
             shownArmour = armour;
             Clear(leftArm);
-            BuildArmourSleeve(armour);
+            BuildArmourSleeve(armour ? armour.itemId : null);
         }
     }
 
@@ -217,7 +204,6 @@ public class EquipmentVisuals : MonoBehaviour
         }
 
         Vector3 offset = rightHandOffset, rotation = rightHandRotation;
-        if (Held == HeldItem.Torch) { offset = new Vector3(0.34f, -0.32f, 0.65f); rotation = new Vector3(-8f, 0f, -8f); }
         if (Held == HeldItem.Pickaxe) { offset = pickaxeOffset; rotation = pickaxeRotation; }
         if (Held == HeldItem.Bow) { offset = bowOffset; rotation = bowRotation; }
 
@@ -250,9 +236,6 @@ public class EquipmentVisuals : MonoBehaviour
 
         switch (item)
         {
-            case ItemNames.Torch:
-                BuildTorch();
-                break;
             // Each case tries the imported model first, then falls back to blocks.
             case ItemNames.ScrapSword:
                 if (!TryPackModel("sword", new Color(0.55f, 0.5f, 0.46f), Color.black, 0.62f, 0.12f))
@@ -284,23 +267,6 @@ public class EquipmentVisuals : MonoBehaviour
         }
     }
 
-    private void BuildTorch()
-    {
-        var prefab = Resources.Load<GameObject>("HeldTorch");
-        if (!prefab) return;
-        var torch = Instantiate(prefab, rightHand, false);
-        torch.transform.localPosition = new Vector3(0f, -0.15f, 0f);
-        foreach (var collider in torch.GetComponentsInChildren<Collider>())
-            collider.enabled = false;
-        var lightObject = new GameObject("Torch Light");
-        lightObject.transform.SetParent(torch.transform, false);
-        lightObject.transform.localPosition = new Vector3(0f, 0.58f, 0f);
-        var light = lightObject.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = new Color(1f, 0.64f, 0.28f);
-        light.range = 10f;
-        light.intensity = 2f;
-    }
     private void Sword(Color blade, Color guard, Color glow, Color handle)
     {
         Part(rightHand, handle, new Vector3(0f, 0.06f, 0f), new Vector3(0.035f, 0.2f, 0.035f));
@@ -380,7 +346,7 @@ public class EquipmentVisuals : MonoBehaviour
 
         // The arrow resting on the string, if the player has any.
         nockedArrow = null;
-        if (crafting.HasItem(ItemNames.Arrow))
+        if (shownArrow)
         {
             nockedArrow = new GameObject("Nocked Arrow").transform;
             nockedArrow.SetParent(rightHand, false);

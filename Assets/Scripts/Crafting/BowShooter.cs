@@ -9,12 +9,12 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(EquipmentVisuals))]
 public class BowShooter : MonoBehaviour
 {
-    [SerializeField] private float arrowDamage = 30f;
     [SerializeField] private float arrowSpeed = 32f;
     [SerializeField] private float drawSeconds = 0.35f;
     [SerializeField] private float secondsBetweenShots = 0.5f;
 
     private EquipmentVisuals visuals;
+    private CraftingSystem crafting;
     private InventorySystem inventory;
     private CraftingMenu menu;
     private PlayerController player;
@@ -26,6 +26,7 @@ public class BowShooter : MonoBehaviour
     private void Awake()
     {
         visuals = GetComponent<EquipmentVisuals>();
+        crafting = GetComponent<CraftingSystem>();
         inventory = GetComponent<InventorySystem>();
         menu = GetComponent<CraftingMenu>();
         player = GetComponent<PlayerController>();
@@ -42,7 +43,9 @@ public class BowShooter : MonoBehaviour
 
     private void Update()
     {
-        if (!cam || visuals.Held != EquipmentVisuals.HeldItem.Bow)
+        var bow = crafting.CurrentBow;
+        if (!cam || !bow || visuals.Held != EquipmentVisuals.HeldItem.Bow ||
+            (player && player.IsUsingConsumablesWheel))
         {
             drawTimer = -1f;
             visuals.BowPull = 0f;
@@ -53,7 +56,7 @@ public class BowShooter : MonoBehaviour
         if (drawTimer < 0f && CanAct && Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame && Time.time >= nextShotTime)
         {
-            if (inventory.CountItem(ItemNames.Arrow) <= 0)
+            if (!inventory.ContainsItem(bow.ammunition))
             {
                 if (menu) menu.ShowMessage("No arrows - craft some with Tab");
                 return;
@@ -68,15 +71,15 @@ public class BowShooter : MonoBehaviour
         drawTimer += Time.deltaTime;
         visuals.BowPull = Mathf.SmoothStep(0f, 1f, drawTimer / drawSeconds);
         if (drawTimer >= drawSeconds)
-            Release();
+            Release(bow);
     }
 
-    private void Release()
+    private void Release(EquipmentItemData bow)
     {
         drawTimer = -1f;
         nextShotTime = Time.time + secondsBetweenShots;
 
-        if (!inventory.TrySpend(ItemNames.Arrow, 1))
+        if (!inventory.RemoveFromInventory(bow.ammunition, 1))
         {
             visuals.BowPull = 0f;
             return;
@@ -91,6 +94,6 @@ public class BowShooter : MonoBehaviour
 
         Vector3 start = visuals.NockedArrowTip;
         visuals.PlayBowRelease();
-        ArrowProjectile.Fire(start, (target - start).normalized * arrowSpeed, arrowDamage, transform);
+        ArrowProjectile.Fire(start, (target - start).normalized * arrowSpeed, bow.damage, transform);
     }
 }

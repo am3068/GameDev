@@ -1,10 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class InventoryItem : MonoBehaviour
+/// <summary>A single stack in the player's inventory.</summary>
+[System.Serializable]
+public class InventoryItem
 {
     public ItemData itemData;
-
     public int itemCount;
 }

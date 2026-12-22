@@ -3,6 +3,7 @@ using UnityEngine;
 public class PortalGemPickup : MonoBehaviour
 {
     public const string ForestGem = "Forest Gem";
+    public ItemData Item => ItemCatalog.Current ? ItemCatalog.Current.FindItem(ForestGem) : null;
 
     public static void DropForestGem(GameObject prefab, Vector3 position, Collider ground)
     {

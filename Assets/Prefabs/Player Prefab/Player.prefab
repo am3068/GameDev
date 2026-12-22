@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 3592716065310682366}
   - component: {fileID: 4916428912102886302}
   - component: {fileID: 7850211646591432846}
+  - component: {fileID: 8442615093557179127}
   - component: {fileID: 6735628604122361170}
   - component: {fileID: 8885214076733560299}
   - component: {fileID: 549990745922251577}
@@ -193,6 +194,20 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   survivorBook: {fileID: 0}
   crosshair: {fileID: 0}
+--- !u!114 &8442615093557179127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6550291901621143074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c61844338a4dcfb19b3158826d6543, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  apple: {fileID: 11400000, guid: 13510d2c4009c6a4a9860928b839a063, type: 2}
+  viewPrefab: {fileID: 2148190507669674615, guid: 8df4393842f26e14ba7981091eb4e1ea, type: 3}
 --- !u!114 &6735628604122361170
 MonoBehaviour:
   m_ObjectHideFlags: 0
