@@ -18,6 +18,8 @@ public class ItemData : ScriptableObject
     [Min(0)] public int requiredPickaxeTier;
     
     [Header("Representation")]
+    [Tooltip("Optional first-person model or projectile prefab.")]
+    public GameObject visualPrefab;
     public Mesh item3DMesh;
     public Material item3DMaterial;
     public Sprite itemIcon;

@@ -7,6 +7,14 @@ public sealed class ItemCatalog : ScriptableObject
 {
     [SerializeField] private ItemData[] items;
     [SerializeField] private CraftingRecipe[] recipes;
+    [SerializeField] private ItemData wood;
+    [SerializeField] private ItemData medicalSupplies;
+    [SerializeField] private ItemData medkit;
+
+    public ItemData Wood => wood;
+    public ItemData MedicalSupplies => medicalSupplies;
+    public ItemData Medkit => medkit;
+
     private Dictionary<string, ItemData> itemsById;
     private static ItemCatalog current;
 

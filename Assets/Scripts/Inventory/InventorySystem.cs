@@ -180,7 +180,7 @@ public class InventorySystem : MonoBehaviour
         if (!catalog) return null;
         switch (target.tag)
         {
-            case "wood": return catalog.FindItem(ItemNames.Wood);
+            case "wood": return catalog.Wood;
             case "food": return catalog.FindItem("Apple");
             case "ore": return catalog.FindItem("Ore");
             default: return null;

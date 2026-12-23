@@ -173,7 +173,7 @@ public class CraftingMenu : MonoBehaviour
             return;
         }
 
-        var medicalSupplies = catalog.FindItem(ItemNames.MedicalSupplies);
+        var medicalSupplies = catalog.MedicalSupplies;
         var resources = catalog.Items
             .Where(item => item && (item.itemCategory == ItemData.ItemCategories.Resource || item == medicalSupplies))
             .Distinct()

@@ -139,7 +139,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
                 var display = ScriptableObject.CreateInstance<ItemBase>();
                 display.hideFlags = HideFlags.HideAndDontSave;
                 display.Icon = item.itemId == "Apple" && appleIcon ? appleIcon : item.itemIcon ? item.itemIcon :
-                    item.itemId == ItemNames.Wood ? woodIcon : null;
+                    ItemCatalog.Current && item == ItemCatalog.Current.Wood ? woodIcon : null;
                 display.Stackable = item.maxStackSize > 1;
                 display.MaxStackSize = item.maxStackSize;
                 previews.Add(item, display);

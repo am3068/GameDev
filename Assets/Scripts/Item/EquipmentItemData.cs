@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewEquipment", menuName = "Scriptable Objects/Equipment Item Data")]
 public sealed class EquipmentItemData : ItemData
 {
-    public enum Kind { Sword, Pickaxe, Armour, Bow, Rifle }
+    public enum Kind { Sword, Pickaxe, Armour, Rifle = 4 }
 
     public Kind equipmentKind;
     [Min(1)] public int tier = 1;

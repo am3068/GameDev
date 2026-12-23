@@ -168,12 +168,12 @@ static class UpgradeTrackSetupTemp
         var normal = sword.colors.normalColor;
         Assert(!craft.interactable && sword.GetComponent<Outline>().effectColor.r > sword.GetComponent<Outline>().effectColor.g, "Missing ingredients red outline");
         var inventory = menu.GetComponent<InventorySystem>();
-        inventory.AddItem(ItemCatalog.Current.FindItem(ItemNames.Wood), 1);
-        inventory.AddItem(ItemCatalog.Current.FindItem(ItemNames.MetalScraps), 2);
+        inventory.AddItem(ItemCatalog.Current.Wood, 1);
+        inventory.AddItem(ItemCatalog.Current.FindItem("Metal Scraps"), 2);
         Assert(craft.interactable && sword.colors.normalColor == normal &&
             sword.GetComponent<Outline>().effectColor.g > sword.GetComponent<Outline>().effectColor.r, "Ready ingredients green outline, neutral fill");
         craft.onClick.Invoke();
-        Assert(inventory.ContainsItem(ItemCatalog.Current.FindItem(ItemNames.ScrapSword)), "Crafting selected tier");
+        Assert(inventory.ContainsItem(ItemCatalog.Current.FindEquipment(EquipmentItemData.Kind.Sword, 1)), "Crafting selected tier");
         Assert(sword.transform.Find("Tier Status").GetComponent<TMP_Text>().text.Contains("OWNED"), "Owned state");
         File.WriteAllText(Result, "PASS: connected tier nodes, inspect locked and pending tiers, stable dark fills, red and green outlines, craft and owned state.");
     }

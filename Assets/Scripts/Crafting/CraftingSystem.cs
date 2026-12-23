@@ -27,7 +27,6 @@ public class CraftingSystem : MonoBehaviour
 
     private EquipmentVisuals visuals;
 
-    public bool HasItem(ItemData item) => inventory.ContainsItem(item);
 
     private void Awake()
     {
@@ -124,7 +123,6 @@ public class CraftingSystem : MonoBehaviour
     public EquipmentItemData CurrentSword => BestEquipment(EquipmentItemData.Kind.Sword);
     public EquipmentItemData CurrentPickaxe => BestEquipment(EquipmentItemData.Kind.Pickaxe);
     public EquipmentItemData CurrentArmour => BestEquipment(EquipmentItemData.Kind.Armour);
-    public EquipmentItemData CurrentBow => BestEquipment(EquipmentItemData.Kind.Bow);
 
     private EquipmentItemData BestEquipment(EquipmentItemData.Kind kind)
     {
@@ -176,8 +174,6 @@ public class CraftingSystem : MonoBehaviour
                 inv.gameObject.AddComponent<CraftingMenu>();
             if (!inv.GetComponent<EquipmentVisuals>())
                 inv.gameObject.AddComponent<EquipmentVisuals>();
-            if (!inv.GetComponent<BowShooter>())
-                inv.gameObject.AddComponent<BowShooter>();
         }
     }
 }
