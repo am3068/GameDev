@@ -11,13 +11,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e50d6e5c62d400f9192bcbcf058cb0a, type: 3}
   m_Name: Reinforced Pickaxe
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   itemId: Reinforced Pickaxe
   itemName: Reinforced Pickaxe
-  description:
+  description: 
   itemCategory: 3
   maxStackSize: 1
   isUsable: 0
+  requiredPickaxeTier: 0
+  visualPrefab: {fileID: 8635325126191655328, guid: 2d5aef4ca238626498f2b5f2b4f73f46, type: 3}
   item3DMesh: {fileID: 0}
   item3DMaterial: {fileID: 0}
   itemIcon: {fileID: 0}

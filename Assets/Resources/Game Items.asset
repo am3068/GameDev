@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - {fileID: 11400000, guid: 13510d2c4009c6a4a9860928b839a063, type: 2}
-  - {fileID: 11400000, guid: cd82ebfd49f0433c9eb38e7a9d65731e, type: 2}
   - {fileID: 11400000, guid: f95515bb0295458d9caef1c660449c48, type: 2}
-  - {fileID: 11400000, guid: 246fcdaf46ed4799b6e4e4bd8cdb750f, type: 2}
   - {fileID: 11400000, guid: bdb5154a896e499f8e5e885687478866, type: 2}
   - {fileID: 11400000, guid: 670bafb6b8c748b0a2f73d6ccd116eab, type: 2}
   - {fileID: 11400000, guid: 1a18bd337593460f81f05d9b8ec9adf2, type: 2}
@@ -54,8 +52,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 535512ab34a44828a8e4424c9a3efe37, type: 2}
   - {fileID: 11400000, guid: 481a962ddb5f432b91b861ccacfc7f50, type: 2}
   - {fileID: 11400000, guid: 28c20b8fc28344a4803f82b416d6401a, type: 2}
-  - {fileID: 11400000, guid: 227ce79dc68046a195e30ace9e62032a, type: 2}
-  - {fileID: 11400000, guid: dd6a2b9dee6d4267ac67935297f618c0, type: 2}
   - {fileID: 11400000, guid: 2d2b3f60d5a14831bb69d057998037a1, type: 2}
   - {fileID: 11400000, guid: 686deebac2b64f6dbd27cf13bb61c379, type: 2}
   - {fileID: 11400000, guid: 8746efac388a4e3eb51c190787e403a1, type: 2}
@@ -67,3 +63,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cac6bdc7a2834923ac38992bf2dbbefd, type: 2}
   - {fileID: 11400000, guid: 9ae2c43143be4c4389394baba3511424, type: 2}
   - {fileID: 11400000, guid: a3afd188f44941b899b638fc3b91ddfb, type: 2}
+  wood: {fileID: 11400000, guid: a31b67c06f8108c40a1ca47e9c8b0ae1, type: 2}
+  medicalSupplies: {fileID: 11400000, guid: 9e3eff9b94714fccb3b1d801aa2f22fd, type: 2}
+  medkit: {fileID: 11400000, guid: 71e36baaf191474c92ccc50bf13b89a6, type: 2}

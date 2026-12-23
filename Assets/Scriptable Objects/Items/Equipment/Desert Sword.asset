@@ -11,13 +11,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e50d6e5c62d400f9192bcbcf058cb0a, type: 3}
   m_Name: Desert Sword
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   itemId: Desert Sword
   itemName: Desert Sword
-  description:
+  description: 
   itemCategory: 0
   maxStackSize: 1
   isUsable: 0
+  requiredPickaxeTier: 0
+  visualPrefab: {fileID: 3965329643450009938, guid: 192c016ca56c621448390ece1b517687, type: 3}
   item3DMesh: {fileID: 0}
   item3DMaterial: {fileID: 0}
   itemIcon: {fileID: 0}
