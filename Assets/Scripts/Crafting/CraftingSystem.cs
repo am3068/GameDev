@@ -1,5 +1,6 @@
 // AI-assisted (Claude Opus 5.5) - owner: Shuayb Mohamed - see README
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,7 +23,7 @@ public class CraftingSystem : MonoBehaviour
 
     // Fired after a successful craft with the crafted item asset.
     // (EquipmentVisuals uses it to put new gear in the player's hand).
-    public event System.Action<ItemData> Crafted;
+    public event Action<ItemData> Crafted;
 
     private EquipmentVisuals visuals;
 

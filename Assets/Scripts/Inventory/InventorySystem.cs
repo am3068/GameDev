@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,8 +8,8 @@ public class InventorySystem : MonoBehaviour
     private InventoryItem[] inventory = new InventoryItem[InventorySize];
     private PlayerSurvival survival;
 
-    public event System.Action onInventoryAdd;
-    public event System.Action onInventoryRemove;
+    public event Action onInventoryAdd;
+    public event Action onInventoryRemove;
 
     private void Awake()
     {
