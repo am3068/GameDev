@@ -21,6 +21,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
     [SerializeField] private Button craftButton, closeButton;
     [SerializeField] private RectTransform inventoryGrid;
     [SerializeField] private SlotView slotPrefab;
+    [SerializeField] private Button[] equipmentSlots;
     [SerializeField] private Sprite woodIcon, appleIcon;
     [SerializeField] private TMP_Text discardItemName, discardAmountLabel;
     [SerializeField] private Slider discardAmount;
@@ -36,6 +37,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
     private readonly List<(Button button, CraftingRecipe recipe)> recipeButtons = new();
     private readonly List<(Button button, TMP_Text status, EquipmentItemData item, CraftingRecipe recipe)> tierButtons = new();
     private readonly Dictionary<ItemData, ItemBase> previews = new();
+    private readonly List<(Image icon, GameObject placeholder)> equipmentSlotViews = new();
     private InventorySystem inventory;
     private CraftingSystem crafting;
     private CraftingRecipe selected;
@@ -65,6 +67,15 @@ public sealed class CraftingInventoryView : MonoBehaviour
         });
 
         BuildUpgradeTracks();
+        for (int i = 0; i < equipmentSlots.Length; i++)
+        {
+            var kind = UpgradeKinds[i];
+            var button = equipmentSlots[i];
+            equipmentSlotViews.Add((
+                button.transform.Find("Item Icon").GetComponent<Image>(),
+                button.transform.Find("Empty Icon").gameObject));
+            button.onClick.AddListener(() => SelectInventoryItem(crafting.BestEquipment(kind)));
+        }
 
         foreach (var recipe in crafting.Recipes)
         {
@@ -134,14 +145,15 @@ public sealed class CraftingInventoryView : MonoBehaviour
         var slot = new ListSlot { Index = slots.Count };
         view.Init(null, slot);
         var button = view.GetComponent<Button>();
-        button.onClick.AddListener(() =>
-        {
-            var item = inventory.GetInventory()[slot.Index]?.itemData;
-            if (selectedInventoryItem != item) discardAmount.SetValueWithoutNotify(1);
-            selectedInventoryItem = item;
-            RefreshDiscardControls();
-        });
+        button.onClick.AddListener(() => SelectInventoryItem(inventory.GetInventory()[slot.Index]?.itemData));
         slots.Add((view, slot, view.transform.Find("Item Name").GetComponent<TMP_Text>(), button));
+    }
+
+    private void SelectInventoryItem(ItemData item)
+    {
+        if (selectedInventoryItem != item) discardAmount.SetValueWithoutNotify(1);
+        selectedInventoryItem = item;
+        RefreshDiscardControls();
     }
 
     public void Refresh()
@@ -171,6 +183,16 @@ public sealed class CraftingInventoryView : MonoBehaviour
             view.Icon.enabled = item && previews[item].Icon;
             label.text = item ? item.itemName : "";
             button.interactable = item;
+        }
+
+        for (int i = 0; i < equipmentSlots.Length; i++)
+        {
+            var item = crafting.BestEquipment(UpgradeKinds[i]);
+            equipmentSlots[i].interactable = item;
+            var (icon, placeholder) = equipmentSlotViews[i];
+            icon.sprite = item ? item.itemIcon : null;
+            icon.gameObject.SetActive(icon.sprite);
+            placeholder.SetActive(!icon.sprite);
         }
 
         foreach (var (button, recipe) in recipeButtons)

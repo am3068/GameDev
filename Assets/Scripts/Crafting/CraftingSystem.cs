@@ -124,7 +124,7 @@ public class CraftingSystem : MonoBehaviour
     public EquipmentItemData CurrentPickaxe => BestEquipment(EquipmentItemData.Kind.Pickaxe);
     public EquipmentItemData CurrentArmour => BestEquipment(EquipmentItemData.Kind.Armour);
 
-    private EquipmentItemData BestEquipment(EquipmentItemData.Kind kind)
+    internal EquipmentItemData BestEquipment(EquipmentItemData.Kind kind)
     {
         EquipmentItemData best = null;
         foreach (var slot in inventory.GetInventory())
