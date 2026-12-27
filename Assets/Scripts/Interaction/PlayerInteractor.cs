@@ -106,7 +106,7 @@ public sealed class PlayerInteractor : MonoBehaviour
             if (!col || col.transform.IsChildOf(transform)) continue;
             var candidate = col.GetComponentInParent<IInteractable>();
             // Existing tagged pickups, including procedural drops, share one adapter.
-            if (candidate == null && Inventory && InventorySystem.GetPickupName(col) != null)
+            if (candidate == null && Inventory && InventorySystem.GetPickupItem(col))
                 candidate = col.gameObject.AddComponent<PickupInteraction>();
             if (candidate is Behaviour behaviour && !behaviour.isActiveAndEnabled)
                 candidate = null;

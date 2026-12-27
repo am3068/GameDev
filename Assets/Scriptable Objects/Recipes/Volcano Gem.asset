@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ee3631d91bfd427abbb7a51b09eac29, type: 3}
+  m_Name: Volcano Gem
+  m_EditorClassIdentifier:
+  ingredients:
+  - item: {fileID: 11400000, guid: 0d375bcaba9d4e49bce497ec96d8b5d5, type: 2}
+    amount: 3
+  craftedResult:
+  - item: {fileID: 11400000, guid: 090f4969d21445e28d5fead48e9f42af, type: 2}
+    amount: 1
+  purpose: Unlock Volcano Portal
+  onlyOne: 0
+  progression: 1

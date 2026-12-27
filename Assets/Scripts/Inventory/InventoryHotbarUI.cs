@@ -116,7 +116,7 @@ public class InventoryHotbarUI : MonoBehaviour
             string number = i == 9 ? "0" : (i + 1).ToString();
 
             if (inventory != null &&
-                i < inventory.GetSlotCount())
+                i < inventory.GetSlotCount() && !inventory.IsSlotEmpty(i))
             {
                 labels[i].text =
                     $"{number}\n{inventory.GetItemName(i)}: " +

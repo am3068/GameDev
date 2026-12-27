@@ -31,13 +31,16 @@ public class PlayerController : MonoBehaviour
     private bool sprintHeld;
     private InventorySystem inventory;
     private PlayerInteractor interactor;
+    private UtilityWheel utilityWheel;
 
     public bool HandledInteractionThisFrame => interactor && interactor.HandledInteractionThisFrame;
     public bool IsReadingBook => interactor && interactor.IsReadingBook;
+    public bool IsUsingConsumablesWheel => utilityWheel && utilityWheel.IsOpen;
 
     private void Awake()
     {
         interactor = GetComponent<PlayerInteractor>();
+        utilityWheel = GetComponent<UtilityWheel>();
         if (interactor)
             interactor.ReadingChanged += ResetInput;
     }
@@ -167,7 +170,7 @@ public class PlayerController : MonoBehaviour
     // Input Action: UnlockCursor
     public void OnUnlockCursor(InputValue value)
     {
-        if (!value.isPressed)
+        if (!value.isPressed || (utilityWheel && utilityWheel.IsOpen))
             return;
 
         if (IsReadingBook)
@@ -185,7 +188,7 @@ public class PlayerController : MonoBehaviour
     {
         // Crafting (AI-generated, owner: Shuayb, see README):
         // clicking Craft buttons must not re-lock the cursor.
-        if (CraftingMenu.IsOpen)
+        if (CraftingMenu.IsOpen || (utilityWheel && utilityWheel.IsOpen))
             return;
 
         if (value.isPressed &&

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ee3631d91bfd427abbb7a51b09eac29, type: 3}
+  m_Name: Desert Armour
+  m_EditorClassIdentifier:
+  ingredients:
+  - item: {fileID: 11400000, guid: c23bbbae411940fb8723fe93b92b6809, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: bdb5154a896e499f8e5e885687478866, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: f7eb565ee763444b9639df866991262f, type: 2}
+    amount: 1
+    alternative: {fileID: 11400000, guid: 9088817542b347f68a7109d07f86d5a6, type: 2}
+  craftedResult:
+  - item: {fileID: 11400000, guid: 670bafb6b8c748b0a2f73d6ccd116eab, type: 2}
+    amount: 1
+  purpose: Damage and heat protection
+  onlyOne: 1

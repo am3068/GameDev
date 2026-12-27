@@ -15,8 +15,9 @@ public class PortalInteraction : MonoBehaviour, IInteractable
 
     public bool IsActivated { get; private set; }
     public Vector3 InteractionMarkerPosition => transform.TransformPoint(new Vector3(0f, 1.15f, -.4f));
-    private string GemName => requiredGem == Gem.Forest ? PortalGemPickup.ForestGem : requiredGem + " Gem";
-    private string ShardName => requiredGem + " Crystal Shard";
+    private ItemData GemItem => ItemCatalog.Current ? ItemCatalog.Current.FindItem(requiredGem + " Gem") : null;
+    private string GemName => GemItem ? GemItem.itemName : requiredGem + " Gem";
+    private ItemData ShardItem => ItemCatalog.Current ? ItemCatalog.Current.FindItem(requiredGem + " Crystal Shard") : null;
     private bool UsesShards => requiredGem != Gem.None && requiredGem != Gem.Forest;
     private bool HasDestination => teleporter && teleporter.destination;
     private const int ShardsPerGem = 3;
@@ -69,7 +70,7 @@ public class PortalInteraction : MonoBehaviour, IInteractable
         var inventory = player.Inventory;
         prompt = GetInteractionPrompt(inventory);
         return requiredGem == Gem.None || (HasDestination && inventory &&
-            (inventory.CountItem(GemName) > 0 || (UsesShards && inventory.CountItem(ShardName) >= ShardsPerGem)));
+            (inventory.CountItem(GemItem) > 0 || (UsesShards && inventory.CountItem(ShardItem) >= ShardsPerGem)));
     }
 
     public bool Interact(PlayerInteractor player) =>
@@ -82,8 +83,8 @@ public class PortalInteraction : MonoBehaviour, IInteractable
 
         if (requiredGem != Gem.None)
         {
-            bool hasGem = inventory && inventory.CountItem(GemName) > 0;
-            int shards = UsesShards && inventory ? inventory.CountItem(ShardName) : 0;
+            bool hasGem = inventory && inventory.CountItem(GemItem) > 0;
+            int shards = UsesShards && inventory ? inventory.CountItem(ShardItem) : 0;
             if (!hasGem && shards < ShardsPerGem)
                 return UsesShards
                     ? $"[E] Portal locked. Missing {GemName} ({shards}/{ShardsPerGem} shards)"
@@ -103,7 +104,7 @@ public class PortalInteraction : MonoBehaviour, IInteractable
             return true;
 
         if (requiredGem != Gem.None && (!HasDestination || !inventory ||
-            (!inventory.TrySpend(GemName, 1) && (!UsesShards || !inventory.TrySpend(ShardName, ShardsPerGem)))))
+            (!inventory.RemoveFromInventory(GemItem, 1) && (!UsesShards || !inventory.RemoveFromInventory(ShardItem, ShardsPerGem)))))
             return false;
 
         SetActivation(true);

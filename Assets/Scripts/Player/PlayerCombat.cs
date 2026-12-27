@@ -33,11 +33,7 @@ public class PlayerCombat : MonoBehaviour
         if (playerCamera == null)
             return;
 
-        // Crafting (AI-generated, owner: Shuayb, see README): the bow shoots
-        // arrows instead (BowShooter), so don't also punch.
         var held = GetComponent<EquipmentVisuals>();
-        if (held && held.Held == EquipmentVisuals.HeldItem.Bow)
-            return;
 
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
