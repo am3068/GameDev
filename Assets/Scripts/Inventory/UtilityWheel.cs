@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(InventorySystem))]
 public sealed class UtilityWheel : MonoBehaviour
 {
-    [SerializeField] private SurvivalItemData apple;
     [SerializeField] private UtilityWheelView viewPrefab;
     public bool IsOpen { get; private set; }
     private InventorySystem inventory;
@@ -14,6 +13,7 @@ public sealed class UtilityWheel : MonoBehaviour
     private const int SectorCount = 8;
     private const float SectorAngle = 360f / SectorCount;
     private const float InnerRadius = .44f;
+    private readonly SurvivalItemData[] sectors = new SurvivalItemData[SectorCount];
     private UtilityWheelView view;
 
     private void Awake()
@@ -21,6 +21,13 @@ public sealed class UtilityWheel : MonoBehaviour
         inventory = GetComponent<InventorySystem>();
         player = GetComponent<PlayerController>();
         survival = GetComponent<PlayerSurvival>();
+    }
+
+    private void OnEnable()
+    {
+        inventory.onInventoryAdd += RefreshSectors;
+        inventory.onInventoryRemove += RefreshSectors;
+        RefreshSectors();
     }
 
     private void Update()
@@ -39,7 +46,7 @@ public sealed class UtilityWheel : MonoBehaviour
         }
 
         if (!canPlay || Time.timeScale <= 0f || keyboard == null || mouse == null || keyboard.escapeKey.wasPressedThisFrame ||
-            !Application.isFocused)
+            !Application.isFocused || !keyboard.xKey.isPressed)
         {
             Close();
             return;
@@ -49,11 +56,8 @@ public sealed class UtilityWheel : MonoBehaviour
         selected = SectorAt(direction, view.ScreenRadius);
         view.ShowSelection(selected, SectorAngle);
 
-        if (!keyboard.xKey.isPressed)
-        {
-            if (HasFoodInSector(selected)) inventory.TryUse(apple);
-            Close();
-        }
+        if (mouse.leftButton.wasPressedThisFrame && selected >= 0 && sectors[selected])
+            inventory.TryUse(sectors[selected]);
     }
 
     private void Open(Mouse mouse)
@@ -61,7 +65,7 @@ public sealed class UtilityWheel : MonoBehaviour
         if (!view) view = Instantiate(viewPrefab);
         view.gameObject.SetActive(true);
         view.ShowSelection(-1, SectorAngle);
-        view.ShowFood(HasFoodInSector(0) ? apple.itemIcon : null);
+        RefreshView();
         Canvas.ForceUpdateCanvases();
         IsOpen = true;
         Cursor.lockState = CursorLockMode.None;
@@ -82,16 +86,49 @@ public sealed class UtilityWheel : MonoBehaviour
         }
     }
 
-    private void OnDisable() => Close();
+    private void OnDisable()
+    {
+        inventory.onInventoryAdd -= RefreshSectors;
+        inventory.onInventoryRemove -= RefreshSectors;
+        Close();
+    }
 
     private static int SectorAt(Vector2 direction, float radius)
     {
-        if (direction.sqrMagnitude < radius * radius * InnerRadius * InnerRadius) return -1;
+        float distanceSquared = direction.sqrMagnitude;
+        float radiusSquared = radius * radius;
+        if (distanceSquared < radiusSquared * InnerRadius * InnerRadius || distanceSquared > radiusSquared)
+            return -1;
         float angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
         return Mathf.FloorToInt(Mathf.Repeat(angle + SectorAngle * .5f, 360f) / SectorAngle);
     }
 
-    private bool HasFoodInSector(int sector) => sector == 0 && apple && inventory.ContainsItem(apple);
+    private void RefreshSectors()
+    {
+        for (int i = 0; i < sectors.Length; i++)
+            if (sectors[i] && !inventory.ContainsItem(sectors[i]))
+                sectors[i] = null;
+
+        foreach (var stack in inventory.GetInventory())
+        {
+            if (!(stack?.itemData is SurvivalItemData item) || !item.isUsable ||
+                System.Array.IndexOf(sectors, item) >= 0) continue;
+            int empty = System.Array.IndexOf(sectors, null);
+            if (empty < 0) break;
+            sectors[empty] = item;
+        }
+
+        if (view) RefreshView();
+    }
+
+    private void RefreshView()
+    {
+        for (int i = 0; i < sectors.Length; i++)
+        {
+            var item = sectors[i];
+            view.ShowSlot(i, item ? item.itemIcon : null, inventory.CountItem(item));
+        }
+    }
 
     private void OnDestroy()
     {

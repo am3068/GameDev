@@ -22,6 +22,9 @@ public sealed class CraftingInventoryView : MonoBehaviour
     [SerializeField] private RectTransform inventoryGrid;
     [SerializeField] private SlotView slotPrefab;
     [SerializeField] private Sprite woodIcon, appleIcon;
+    [SerializeField] private TMP_Text discardItemName, discardAmountLabel;
+    [SerializeField] private Slider discardAmount;
+    [SerializeField] private Button discardButton, decreaseDiscardAmount, increaseDiscardAmount;
 
     private static readonly EquipmentItemData.Kind[] UpgradeKinds =
     {
@@ -29,7 +32,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
         EquipmentItemData.Kind.Pickaxe, EquipmentItemData.Kind.Armour
     };
 
-    private readonly List<(SlotView view, ListSlot slot, TMP_Text name)> slots = new();
+    private readonly List<(SlotView view, ListSlot slot, TMP_Text name, Button button)> slots = new();
     private readonly List<(Button button, CraftingRecipe recipe)> recipeButtons = new();
     private readonly List<(Button button, TMP_Text status, EquipmentItemData item, CraftingRecipe recipe)> tierButtons = new();
     private readonly Dictionary<ItemData, ItemBase> previews = new();
@@ -37,6 +40,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
     private CraftingSystem crafting;
     private CraftingRecipe selected;
     private EquipmentItemData selectedEquipment;
+    private ItemData selectedInventoryItem;
 
     public void Bind(InventorySystem source, CraftingSystem recipes, Action close, Action<string> notify)
     {
@@ -48,6 +52,16 @@ public sealed class CraftingInventoryView : MonoBehaviour
             crafting.TryCraft(selected, out var message);
             notify(message);
             Refresh();
+        });
+        discardAmount.onValueChanged.AddListener(_ => RefreshDiscardControls());
+        decreaseDiscardAmount.onClick.AddListener(() => discardAmount.value--);
+        increaseDiscardAmount.onClick.AddListener(() => discardAmount.value++);
+        discardButton.onClick.AddListener(() =>
+        {
+            var item = selectedInventoryItem;
+            int quantity = (int)discardAmount.value;
+            if (inventory.RemoveFromInventory(item, quantity))
+                notify($"Discarded {item.itemName} x{quantity}");
         });
 
         BuildUpgradeTracks();
@@ -119,7 +133,15 @@ public sealed class CraftingInventoryView : MonoBehaviour
     {
         var slot = new ListSlot { Index = slots.Count };
         view.Init(null, slot);
-        slots.Add((view, slot, view.transform.Find("Item Name").GetComponent<TMP_Text>()));
+        var button = view.GetComponent<Button>();
+        button.onClick.AddListener(() =>
+        {
+            var item = inventory.GetInventory()[slot.Index]?.itemData;
+            if (selectedInventoryItem != item) discardAmount.SetValueWithoutNotify(1);
+            selectedInventoryItem = item;
+            RefreshDiscardControls();
+        });
+        slots.Add((view, slot, view.transform.Find("Item Name").GetComponent<TMP_Text>(), button));
     }
 
     public void Refresh()
@@ -131,14 +153,14 @@ public sealed class CraftingInventoryView : MonoBehaviour
 
         for (int i = 0; i < slots.Count; i++)
         {
-            var (view, slot, label) = slots[i];
+            var (view, slot, label, button) = slots[i];
             var stack = i < contents.Length ? contents[i] : null;
             var item = stack?.itemData;
             if (item && !previews.TryGetValue(item, out _))
             {
                 var display = ScriptableObject.CreateInstance<ItemBase>();
                 display.hideFlags = HideFlags.HideAndDontSave;
-                display.Icon = item.itemId == "Apple" && appleIcon ? appleIcon : item.itemIcon ? item.itemIcon :
+                display.Icon = item.itemIcon ? item.itemIcon : item.itemId == "Apple" && appleIcon ? appleIcon :
                     ItemCatalog.Current && item == ItemCatalog.Current.Wood ? woodIcon : null;
                 display.Stackable = item.maxStackSize > 1;
                 display.MaxStackSize = item.maxStackSize;
@@ -148,6 +170,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
             view.Render();
             view.Icon.enabled = item && previews[item].Icon;
             label.text = item ? item.itemName : "";
+            button.interactable = item;
         }
 
         foreach (var (button, recipe) in recipeButtons)
@@ -167,6 +190,21 @@ public sealed class CraftingInventoryView : MonoBehaviour
         }
 
         ShowRecipe();
+        RefreshDiscardControls();
+    }
+
+    private void RefreshDiscardControls()
+    {
+        int available = inventory.CountItem(selectedInventoryItem);
+        if (available == 0) selectedInventoryItem = null;
+        discardAmount.maxValue = Mathf.Max(1, available);
+        int quantity = (int)discardAmount.value;
+        discardItemName.text = selectedInventoryItem ? selectedInventoryItem.itemName : "Select an item to discard";
+        discardAmountLabel.text = available > 0 ? $"{quantity} / {available}" : "";
+        discardAmount.interactable = available > 1;
+        decreaseDiscardAmount.interactable = available > 0 && quantity > 1;
+        increaseDiscardAmount.interactable = quantity < available;
+        discardButton.interactable = available > 0;
     }
 
     private void ShowRecipe()

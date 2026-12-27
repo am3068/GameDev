@@ -22,7 +22,7 @@ MonoBehaviour:
   visualPrefab: {fileID: 3965329643450009938, guid: 192c016ca56c621448390ece1b517687, type: 3}
   item3DMesh: {fileID: 0}
   item3DMaterial: {fileID: 0}
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: 70b0af7734b01cd44adc8640a2cdcf7b, type: 3}
   equipmentKind: 0
   tier: 3
   damage: 70

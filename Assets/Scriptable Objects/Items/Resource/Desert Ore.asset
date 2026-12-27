@@ -11,13 +11,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3afee746f3921254991e49f978832632, type: 3}
   m_Name: Desert Ore
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   itemId: Desert Ore
   itemName: Desert Ore
-  description:
+  description: 
   itemCategory: 4
   maxStackSize: 20
   isUsable: 0
+  requiredPickaxeTier: 0
+  visualPrefab: {fileID: 0}
   item3DMesh: {fileID: 0}
   item3DMaterial: {fileID: 0}
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: a7865a25bba862847855c41cd0e1ea44, type: 3}

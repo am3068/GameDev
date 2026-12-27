@@ -11,15 +11,17 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4f650a6de51fa247ae0fc64abd4b524, type: 3}
   m_Name: Medical Supplies
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   itemId: Medical Supplies
   itemName: Medical Supplies
   description: Restores 20 health.
   itemCategory: 2
   maxStackSize: 10
   isUsable: 1
+  requiredPickaxeTier: 0
+  visualPrefab: {fileID: 0}
   item3DMesh: {fileID: 0}
   item3DMaterial: {fileID: 0}
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: ce312a9dbb5f6224193ab3b90b30bbf3, type: 3}
   healthRestore: 20
   hungerRestore: 0

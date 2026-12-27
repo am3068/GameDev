@@ -206,7 +206,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58c61844338a4dcfb19b3158826d6543, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  apple: {fileID: 11400000, guid: 13510d2c4009c6a4a9860928b839a063, type: 2}
   viewPrefab: {fileID: 2148190507669674615, guid: 8df4393842f26e14ba7981091eb4e1ea, type: 3}
 --- !u!114 &6735628604122361170
 MonoBehaviour:
