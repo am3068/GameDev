@@ -23,5 +23,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: 7251f414d0d1425c8eacdbc9031b94d3, type: 2}
     amount: 1
-  purpose: Strongest melee weapon
+  purpose: 70 damage per hit.
   onlyOne: 1

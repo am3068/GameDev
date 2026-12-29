@@ -20,5 +20,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: f95515bb0295458d9caef1c660449c48, type: 2}
     amount: 1
-  purpose: Basic damage protection
+  purpose: 20% less damage. Shield absorbs up to 15 damage.
   onlyOne: 1

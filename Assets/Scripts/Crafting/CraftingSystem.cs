@@ -8,7 +8,7 @@ using UnityEngine;
 // Also answers "what equipment does the player have?" for other scripts:
 //   PlayerCombat  -> GetMeleeDamage()
 //   PlayerController -> CanMine() / GetMiningBlockReason()
-//   EnemyBullet   -> DamageTakenMultiplier
+//   PlayerSurvival -> CurrentArmour
 [RequireComponent(typeof(InventorySystem))]
 public class CraftingSystem : MonoBehaviour
 {
@@ -156,8 +156,6 @@ public class CraftingSystem : MonoBehaviour
     }
 
     public float DamageTakenMultiplier => CurrentArmour ? CurrentArmour.damageTakenMultiplier : 1f;
-    public bool HasColdProtection => CurrentArmour && CurrentArmour.protectsFromCold;
-    public bool HasHeatProtection => CurrentArmour && CurrentArmour.protectsFromHeat;
 
     // --------------------------------------------------------------- auto-setup
 

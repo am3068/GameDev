@@ -23,5 +23,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: af2644a14ea44c5a8fd5805c00f4e473, type: 2}
     amount: 1
-  purpose: Upgrade the rifle with Desert biome materials
+  purpose: 30 damage per shot. Holds 7 rounds.
   onlyOne: 1

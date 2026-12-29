@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: Ice Sword
   itemName: Ice Sword
-  description: 
+  description: 50 damage per hit.
   itemCategory: 0
   maxStackSize: 1
   isUsable: 0
@@ -27,6 +27,4 @@ MonoBehaviour:
   tier: 2
   damage: 50
   damageTakenMultiplier: 1
-  protectsFromCold: 0
-  protectsFromHeat: 0
   ammunition: {fileID: 0}

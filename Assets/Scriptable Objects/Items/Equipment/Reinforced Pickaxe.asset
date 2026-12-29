@@ -27,6 +27,4 @@ MonoBehaviour:
   tier: 2
   damage: 0
   damageTakenMultiplier: 1
-  protectsFromCold: 0
-  protectsFromHeat: 0
   ammunition: {fileID: 0}

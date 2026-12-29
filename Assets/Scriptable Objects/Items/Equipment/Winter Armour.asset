@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: Winter Armour
   itemName: Winter Armour
-  description: 
+  description: 35% less damage. Shield absorbs up to 25 damage.
   itemCategory: 1
   maxStackSize: 1
   isUsable: 0
@@ -27,6 +27,6 @@ MonoBehaviour:
   tier: 2
   damage: 0
   damageTakenMultiplier: 0.65
-  protectsFromCold: 1
-  protectsFromHeat: 0
+  shieldCapacity: 25
+  shieldTint: {r: 0.32, g: 0.75, b: 1, a: 1}
   ammunition: {fileID: 0}

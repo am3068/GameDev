@@ -9,8 +9,8 @@ public sealed class EquipmentItemData : ItemData
     [Min(1)] public int tier = 1;
     [Min(0)] public float damage;
     [Range(0f, 1f)] public float damageTakenMultiplier = 1f;
-    public bool protectsFromCold;
-    public bool protectsFromHeat;
+    [Min(0f)] public float shieldCapacity;
+    public Color shieldTint = new(.72f, .78f, .83f);
     public ItemData ammunition;
     [Min(1)] public int magazineCapacity = 3;
 }

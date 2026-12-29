@@ -22,5 +22,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: 4b3b3b9fbcd94d06a5cfa825d7de4a75, type: 2}
     amount: 1
-  purpose: Craft the basic ranged weapon
+  purpose: 15 damage per shot. Holds 3 rounds.
   onlyOne: 1

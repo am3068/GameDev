@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   itemId: Desert Rifle
   itemName: Desert Rifle
-  description: A ranged weapon that uses rifle ammunition.
+  description: 30 damage per shot. Holds 7 rounds.
   itemCategory: 0
   maxStackSize: 1
   isUsable: 0
@@ -26,7 +26,5 @@ MonoBehaviour:
   tier: 3
   damage: 30
   damageTakenMultiplier: 1
-  protectsFromCold: 0
-  protectsFromHeat: 0
   ammunition: {fileID: 11400000, guid: 0c009cd1e87f4fee8487ba05c851228d, type: 2}
   magazineCapacity: 7

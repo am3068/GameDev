@@ -18,6 +18,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
     [SerializeField] private Color craftableColor = new(.54f, .73f, .42f);
     [SerializeField] private Color blockedColor = new(.76f, .36f, .32f);
     [SerializeField] private TMP_Text recipeName, recipeDescription, ingredients, craftLabel;
+    [SerializeField] private Image recipeIcon;
     [SerializeField] private Button craftButton, closeButton;
     [SerializeField] private RectTransform inventoryGrid;
     [SerializeField] private SlotView slotPrefab;
@@ -172,8 +173,7 @@ public sealed class CraftingInventoryView : MonoBehaviour
             {
                 var display = ScriptableObject.CreateInstance<ItemBase>();
                 display.hideFlags = HideFlags.HideAndDontSave;
-                display.Icon = item.itemIcon ? item.itemIcon : item.itemId == "Apple" && appleIcon ? appleIcon :
-                    ItemCatalog.Current && item == ItemCatalog.Current.Wood ? woodIcon : null;
+                display.Icon = GetItemIcon(item);
                 display.Stackable = item.maxStackSize > 1;
                 display.MaxStackSize = item.maxStackSize;
                 previews.Add(item, display);
@@ -231,13 +231,18 @@ public sealed class CraftingInventoryView : MonoBehaviour
 
     private void ShowRecipe()
     {
+        var item = selected ? selected.craftedResult[0].item : selectedEquipment;
+        recipeIcon.sprite = GetItemIcon(item);
+        recipeIcon.enabled = recipeIcon.sprite;
+
         string blocked = selected ? crafting.GetCraftBlockReason(selected) : "No recipe";
         craftButton.interactable = blocked == null;
         ShowAvailability(craftButton, blocked == null);
         if (!selected)
         {
             recipeName.text = selectedEquipment ? selectedEquipment.itemName : "Crafting";
-            recipeDescription.text = selectedEquipment ? "Recipe pending." : "Select a recipe or upgrade.";
+            recipeDescription.text = selectedEquipment && !string.IsNullOrWhiteSpace(selectedEquipment.description)
+                ? selectedEquipment.description : "Select a recipe or upgrade.";
             ingredients.text = "";
             craftLabel.text = "Craft";
             return;
@@ -245,7 +250,8 @@ public sealed class CraftingInventoryView : MonoBehaviour
 
         var output = selected.craftedResult[0];
         recipeName.text = output.item ? output.item.itemName : selected.name;
-        recipeDescription.text = blocked ?? selected.purpose;
+        recipeDescription.text = item && !string.IsNullOrWhiteSpace(item.description)
+            ? item.description : selected.purpose;
         ingredients.text = string.Join("   ", selected.ingredients.Select(ingredient =>
         {
             int have = crafting.CountWithAlternative(ingredient);
@@ -254,6 +260,14 @@ public sealed class CraftingInventoryView : MonoBehaviour
             return $"{name}  <color={colour}>{have}/{ingredient.amount}</color>";
         }));
         craftLabel.text = output.amount > 1 ? $"Craft ×{output.amount}" : selectedEquipment ? "Upgrade" : "Craft";
+    }
+
+    private Sprite GetItemIcon(ItemData item)
+    {
+        if (!item) return null;
+        if (item.itemIcon) return item.itemIcon;
+        if (item.itemId == "Apple" && appleIcon) return appleIcon;
+        return ItemCatalog.Current && item == ItemCatalog.Current.Wood ? woodIcon : null;
     }
 
     private void ShowAvailability(Button button, bool available) =>

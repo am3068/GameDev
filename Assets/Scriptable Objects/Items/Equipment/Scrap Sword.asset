@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: Scrap Sword
   itemName: Scrap Sword
-  description: A basic melee weapon.
+  description: 35 damage per hit.
   itemCategory: 0
   maxStackSize: 1
   isUsable: 0
@@ -27,6 +27,4 @@ MonoBehaviour:
   tier: 1
   damage: 35
   damageTakenMultiplier: 1
-  protectsFromCold: 0
-  protectsFromHeat: 0
   ammunition: {fileID: 0}

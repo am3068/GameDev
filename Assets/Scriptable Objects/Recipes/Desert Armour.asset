@@ -23,5 +23,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: 670bafb6b8c748b0a2f73d6ccd116eab, type: 2}
     amount: 1
-  purpose: Damage and heat protection
+  purpose: 50% less damage. Shield absorbs up to 35 damage.
   onlyOne: 1

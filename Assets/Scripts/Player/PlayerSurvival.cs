@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerSurvival : MonoBehaviour
 {
@@ -25,6 +26,13 @@ public class PlayerSurvival : MonoBehaviour
 
     private bool isDead;
     private bool isHungry;
+    private CraftingSystem crafting;
+    private float shieldRemaining;
+    private float shieldCapacity;
+    private float shieldEndsAt;
+    private float shieldReadyAt;
+    private const float ShieldDuration = 10f;
+    private const float ShieldCooldown = 30f;
 
     // Values available to the UI, inventory and enemy AI.
     public float CurrentHealth => currentHealth;
@@ -32,11 +40,16 @@ public class PlayerSurvival : MonoBehaviour
     public float CurrentHunger => currentHunger;
     public float MaxHunger => maxHunger;
     public bool IsDead => isDead;
+    public float ShieldRemaining => isDead ? 0f : shieldRemaining;
+    public float ShieldFraction => shieldCapacity > 0f ? ShieldRemaining / shieldCapacity : 0f;
+    public Color ShieldTint { get; private set; }
+    public float ShieldCooldownRemaining => isDead ? 0f : Mathf.Max(0f, shieldReadyAt - Time.time);
 
     private void Start()
     {
         currentHealth = maxHealth;
         currentHunger = maxHunger;
+        crafting = GetComponent<CraftingSystem>();
     }
 
     private void Update()
@@ -44,6 +57,7 @@ public class PlayerSurvival : MonoBehaviour
         if (isDead)
             return;
 
+        UpdateArmourShield();
         // Hunger decreases over time
         currentHunger = Mathf.Max(
             0f,
@@ -59,10 +73,58 @@ public class PlayerSurvival : MonoBehaviour
         
         // Starvation damages player once hunger is 0
         if (isHungry)
-            TakeDamage(starvationDamagePerSecond * Time.deltaTime);
+            ApplyHealthDamage(starvationDamagePerSecond * Time.deltaTime);
     }
 
     public void TakeDamage(float amount)
+    {
+        if (isDead || amount <= 0f) return;
+
+        var armour = crafting ? crafting.CurrentArmour : null;
+        if (armour) amount *= armour.damageTakenMultiplier;
+        if (shieldRemaining > 0f)
+        {
+            CheckShield(armour);
+            float absorbed = Mathf.Min(shieldRemaining, amount);
+            shieldRemaining -= absorbed;
+            amount -= absorbed;
+            if (absorbed > 0f && shieldRemaining == 0f) EndShield(Time.time);
+        }
+        ApplyHealthDamage(amount);
+    }
+
+    private void UpdateArmourShield()
+    {
+        bool activate = Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked &&
+            !CraftingMenu.IsOpen && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame;
+        if (!activate && shieldRemaining <= 0f) return;
+
+        var armour = crafting ? crafting.CurrentArmour : null;
+        CheckShield(armour);
+        if (!activate || !armour || armour.shieldCapacity <= 0f || shieldRemaining > 0f) return;
+
+        if (Time.time < shieldReadyAt) return;
+
+        shieldCapacity = shieldRemaining = armour.shieldCapacity;
+        ShieldTint = armour.shieldTint;
+        shieldEndsAt = Time.time + ShieldDuration;
+        if (TryGetComponent<CraftingMenu>(out var menu)) menu.ShowMessage("Shield activated");
+    }
+
+    private void CheckShield(EquipmentItemData armour)
+    {
+        if (shieldRemaining <= 0f) return;
+        if (Time.time >= shieldEndsAt) EndShield(shieldEndsAt);
+        else if (!armour) EndShield(Time.time);
+    }
+
+    private void EndShield(float endedAt)
+    {
+        shieldRemaining = 0f;
+        shieldReadyAt = endedAt + ShieldCooldown;
+    }
+
+    private void ApplyHealthDamage(float amount)
     {
         if (isDead || amount <= 0f)
             return;

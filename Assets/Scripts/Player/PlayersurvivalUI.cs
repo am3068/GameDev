@@ -1,5 +1,6 @@
 
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,11 @@ public class PlayerSurvivalUI : MonoBehaviour
     [SerializeField] private PlayerSurvival playerSurvival;
     [SerializeField] private Slider healthSlider;
     [SerializeField] private Slider hungerSlider;
+    [SerializeField] private GameObject shieldBadge;
+    [SerializeField] private Image shieldRim;
+    [SerializeField] private Image shieldFill;
+    [SerializeField] private TMP_Text shieldLabel;
+    [SerializeField] private TMP_Text shieldCooldownLabel;
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private CanvasGroup gameOverCanvasGroup;
 
@@ -59,6 +65,26 @@ public class PlayerSurvivalUI : MonoBehaviour
     {
         healthSlider.value = playerSurvival.CurrentHealth;
         hungerSlider.value = playerSurvival.CurrentHunger;
+
+        if (!shieldBadge) return;
+        bool shieldActive = playerSurvival.ShieldRemaining > 0f;
+        float cooldown = playerSurvival.ShieldCooldownRemaining;
+        bool showBadge = shieldActive || cooldown > 0f;
+        if (shieldBadge.activeSelf != showBadge) shieldBadge.SetActive(showBadge);
+        if (!showBadge) return;
+
+        shieldRim.color = Color.Lerp(Color.black, playerSurvival.ShieldTint, .42f);
+        shieldFill.color = playerSurvival.ShieldTint;
+        shieldFill.enabled = shieldActive;
+        shieldLabel.enabled = shieldActive;
+        shieldCooldownLabel.enabled = !shieldActive;
+        if (shieldActive)
+        {
+            shieldFill.fillAmount = playerSurvival.ShieldFraction;
+            shieldLabel.SetText("{0}", Mathf.CeilToInt(playerSurvival.ShieldRemaining));
+        }
+        else
+            shieldCooldownLabel.SetText("{0}s", Mathf.CeilToInt(cooldown));
     }
     // Death screen fade 
     private IEnumerator FadeToBlack()

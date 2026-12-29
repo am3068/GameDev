@@ -20,5 +20,5 @@ MonoBehaviour:
   craftedResult:
   - item: {fileID: 11400000, guid: 3ad492c58fb840f48fe07daf327f49d6, type: 2}
     amount: 1
-  purpose: Basic melee weapon
+  purpose: 35 damage per hit.
   onlyOne: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: Desert Sword
   itemName: Desert Sword
-  description: 
+  description: 70 damage per hit.
   itemCategory: 0
   maxStackSize: 1
   isUsable: 0
@@ -27,6 +27,4 @@ MonoBehaviour:
   tier: 3
   damage: 70
   damageTakenMultiplier: 1
-  protectsFromCold: 0
-  protectsFromHeat: 0
   ammunition: {fileID: 0}
