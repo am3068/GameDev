@@ -7,21 +7,24 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CraftingSystem))]
 public class EquipmentVisuals : MonoBehaviour
 {
-    public enum HeldItem { Fists, Sword, Pickaxe }
+    public enum HeldItem { Fists, Sword, Pickaxe, Rifle }
 
     [Header("Swing")]
     [SerializeField] private float swingSeconds = 0.25f;
     [SerializeField] private float swingAngle = 65f;
+    [SerializeField] private float recoilAngle = 8f;
 
     public HeldItem Held { get; private set; } = HeldItem.Fists;
 
     private CraftingSystem crafting;
     private CraftingMenu menu;
     private PlayerController player;
+    private PlayerCombat combat;
     private Transform cameraTransform;
 
     private Transform rightHand, leftArm, heldPose;
     private GameObject heldView, armourView;
+    private RifleView rifleView;
     private ItemData shownHeldModel, shownArmour;
     private Vector3 restingPosition;
     private Quaternion restingRotation;
@@ -33,6 +36,8 @@ public class EquipmentVisuals : MonoBehaviour
         menu = GetComponent<CraftingMenu>();
         player = GetComponent<PlayerController>();
         crafting.Crafted += OnCrafted;
+        combat = GetComponent<PlayerCombat>();
+        if (combat) combat.RifleFired += PlayRifleShot;
     }
 
     private void Start()
@@ -56,6 +61,7 @@ public class EquipmentVisuals : MonoBehaviour
     {
         if (crafting)
             crafting.Crafted -= OnCrafted;
+        if (combat) combat.RifleFired -= PlayRifleShot;
         if (rightHand) Destroy(rightHand.gameObject);
         if (leftArm) Destroy(leftArm.gameObject);
     }
@@ -68,6 +74,7 @@ public class EquipmentVisuals : MonoBehaviour
         {
             case EquipmentItemData.Kind.Sword: Held = HeldItem.Sword; break;
             case EquipmentItemData.Kind.Pickaxe: Held = HeldItem.Pickaxe; break;
+            case EquipmentItemData.Kind.Rifle: Held = HeldItem.Rifle; break;
         }
     }
 
@@ -77,6 +84,7 @@ public class EquipmentVisuals : MonoBehaviour
         {
             case HeldItem.Sword: return crafting.CurrentSword != null;
             case HeldItem.Pickaxe: return crafting.PickaxeTier > 0;
+            case HeldItem.Rifle: return crafting.CurrentRifle != null;
             default: return true;
         }
     }
@@ -97,7 +105,7 @@ public class EquipmentVisuals : MonoBehaviour
         if (CanAct && Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
             CycleHeldItem();
 
-        if (CanAct && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
+        if (Held != HeldItem.Rifle && CanAct && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
             swingTimer <= 0f)
             swingTimer = swingSeconds;
 
@@ -111,7 +119,7 @@ public class EquipmentVisuals : MonoBehaviour
         HeldItem next = Held;
         do
         {
-            next = (HeldItem)(((int)next + 1) % 3);
+            next = next == HeldItem.Rifle ? HeldItem.Fists : next + 1;
         } while (!Owns(next) && next != start);
 
         if (next == start)
@@ -128,6 +136,7 @@ public class EquipmentVisuals : MonoBehaviour
         {
             case HeldItem.Sword: return crafting.CurrentSword;
             case HeldItem.Pickaxe: return crafting.CurrentPickaxe;
+            case HeldItem.Rifle: return crafting.CurrentRifle;
             default: return null;
         }
     }
@@ -139,6 +148,8 @@ public class EquipmentVisuals : MonoBehaviour
         {
             shownHeldModel = model;
             ReplaceView(ref heldView, model, rightHand);
+            rifleView = heldView ? heldView.GetComponent<RifleView>() : null;
+            if (rifleView) rifleView.Bind(GetComponent<InventorySystem>(), combat, model);
             heldPose = heldView ? heldView.transform.Find("Pose") : null;
             if (heldView && !heldPose) heldPose = heldView.transform;
             if (heldPose)
@@ -167,6 +178,12 @@ public class EquipmentVisuals : MonoBehaviour
         view = item && item.visualPrefab ? Instantiate(item.visualPrefab, parent, false) : null;
     }
 
+    private void PlayRifleShot(Vector3 destination)
+    {
+        swingTimer = swingSeconds;
+        if (rifleView) rifleView.PlayShot(combat, destination);
+    }
+
     private void AnimateSwing()
     {
         float swing = 0f;
@@ -174,7 +191,7 @@ public class EquipmentVisuals : MonoBehaviour
         {
             swingTimer -= Time.deltaTime;
             float t = 1f - Mathf.Clamp01(swingTimer / swingSeconds);
-            swing = Mathf.Sin(t * Mathf.PI) * swingAngle;
+            swing = Mathf.Sin(t * Mathf.PI) * (Held == HeldItem.Rifle ? -recoilAngle : swingAngle);
         }
 
         if (heldPose)

@@ -12,4 +12,5 @@ public sealed class EquipmentItemData : ItemData
     public bool protectsFromCold;
     public bool protectsFromHeat;
     public ItemData ammunition;
+    [Min(1)] public int magazineCapacity = 3;
 }

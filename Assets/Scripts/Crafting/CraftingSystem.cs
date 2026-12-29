@@ -121,6 +121,7 @@ public class CraftingSystem : MonoBehaviour
     // --------------------------------------------------------------- equipment
 
     public EquipmentItemData CurrentSword => BestEquipment(EquipmentItemData.Kind.Sword);
+    public EquipmentItemData CurrentRifle => BestEquipment(EquipmentItemData.Kind.Rifle);
     public EquipmentItemData CurrentPickaxe => BestEquipment(EquipmentItemData.Kind.Pickaxe);
     public EquipmentItemData CurrentArmour => BestEquipment(EquipmentItemData.Kind.Armour);
 
